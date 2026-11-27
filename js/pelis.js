@@ -318,6 +318,7 @@
 
   var PAGE_SIZE = 48;
   var PROXY = 'https://api.codetabs.com/v1/proxy/?quest=';
+  var M3U_URL = 'https://raw.githubusercontent.com/TVPRO20/Newpelis22/master/pelis22.m3u';
 
   // TMDB (misma llave que usa app.js / apitmd.html)
   var TMDB_KEY = '192e0b9821564f26f52949758ea3c473';
@@ -1024,6 +1025,9 @@
     this.counter = el('span', 'pelis-contador');
     this.counter.setAttribute('aria-live', 'polite');
 
+    this.loaded = false;  // ¿ya se sumó la lista M3U completa?
+    this.loading = null;
+
     toolbar.appendChild(this.input);
     toolbar.appendChild(this.yearSelect);
     toolbar.appendChild(this.typeSelect);
@@ -1062,6 +1066,8 @@
     this.input.addEventListener('input', function () {
       clearTimeout(timer);
       timer = setTimeout(function () { self.shown = PAGE_SIZE; self.apply(); }, 150);
+      // Reintento: si la carga automática falló, buscar vuelve a intentarla
+      if (self.input.value.trim()) self.loadAll();
     });
     this.yearSelect.addEventListener('change', function () { self.shown = PAGE_SIZE; self.apply(); });
     this.typeSelect.addEventListener('change', function () { self.shown = PAGE_SIZE; self.apply(); });
@@ -1080,7 +1086,92 @@
     });
 
     this.apply();
+
+    // Suma la lista M3U completa en segundo plano, sin competir con la carga de la página
+    function autoLoad() { self.loadAll(); }
+    if (window.requestIdleCallback) requestIdleCallback(autoLoad, { timeout: 3000 });
+    else setTimeout(autoLoad, 1500);
   }
+
+  // Agrega películas al catálogo (tarjetas, búsqueda y años) sin duplicar títulos ni enlaces
+  Catalogo.prototype.addItems = function (items) {
+    var self = this;
+    var seenT = {}, seenV = {};
+    PELIS.forEach(function (p) { seenT[normalizeText(cleanTitle(p.t))] = 1; if (p.v) seenV[p.v] = 1; });
+
+    var added = 0;
+    items.forEach(function (it) {
+      var key = normalizeText(cleanTitle(it.t));
+      if (!it.t || !it.v || seenV[it.v] || seenT[key + yearOf(it.t)] || seenT[key]) return;
+      seenT[key] = 1; seenV[it.v] = 1;
+      var index = PELIS.length;
+      PELIS.push(it);
+      var card = buildCard(it, index);
+      card.hidden = true;
+      self.cards.push(card);
+      self.grid.appendChild(card);
+      self.search.push(normalizeText(it.t));
+      self.years.push(yearOf(it.t));
+      added++;
+    });
+
+    // Reconstruye el selector de años con los nuevos
+    var current = this.yearSelect.value;
+    this.yearSelect.textContent = '';
+    this.yearSelect.appendChild(buildOption('', 'Todos los años'));
+    Array.from(new Set(this.years.filter(Boolean))).sort().reverse().forEach(function (y) {
+      self.yearSelect.appendChild(buildOption(y, y));
+    });
+    this.yearSelect.value = current;
+    return added;
+  };
+
+  function parseM3U(text) {
+    var out = [], cur = {};
+    String(text).split('\n').forEach(function (line) {
+      line = line.trim();
+      if (line.indexOf('#EXTINF:') === 0) {
+        var logo = /tvg-logo="([^"]*)"/.exec(line);
+        cur.img = logo ? logo[1] : '';
+        var comma = line.indexOf(',');
+        if (comma > -1) cur.t = line.slice(comma + 1).trim();
+      } else if (line && line.charAt(0) !== '#') {
+        if (cur.t) out.push({ t: cur.t, img: cur.img || PLACEHOLDER, v: line });
+        cur = {};
+      }
+    });
+    return out;
+  }
+
+  function fetchText(url) {
+    return fetch(url).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.text();
+    });
+  }
+
+  Catalogo.prototype.loadAll = function () {
+    var self = this;
+    if (this.loaded) return Promise.resolve();
+    if (this.loading) return this.loading;
+
+    this.loading = fetchText(M3U_URL)
+      .catch(function () { return fetchText('https://api.allorigins.win/raw?url=' + encodeURIComponent(M3U_URL)); })
+      .then(function (text) {
+        var items = parseM3U(text);
+        if (!items.length) throw new Error('lista vacía');
+        var added = self.addItems(items);
+        self.loaded = true;
+        self.apply(); // refresca contador y "Ver más" con el total
+        return added;
+      })
+      .catch(function (err) {
+        // Sin botón ni aviso: el catálogo base sigue funcionando y se reintenta al buscar
+        console.warn('pelis.js: no se pudo cargar el catálogo completo', err);
+      })
+      .then(function () { self.loading = null; });
+    return this.loading;
+  };
 
   Catalogo.prototype.play = function (i) {
     var peli = PELIS[i];
