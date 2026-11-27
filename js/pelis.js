@@ -415,6 +415,7 @@
     url = normalizeUrl(url);
     if (!url) return;
 
+    stopTrailers(); // el usuario eligió una película: el tráiler deja el lugar
     player.pause();
     // Un <source> hijo hace que el evento "error" no llegue al <video>,
     // por eso se elimina y se usa video.src directamente.
@@ -447,6 +448,9 @@
         setStatus(player, 'Reproduciendo ' + label);
       }
     };
+
+    // Al terminar la película, el reproductor vuelve a mostrar tráilers
+    player.onended = function () { startTrailers(); };
 
     setStatus(player, 'Cargando ' + label + '…');
     playSrc(player, url);
@@ -573,6 +577,164 @@
       throw err;
     });
     return pending[key];
+  }
+
+  // ------------------------------------------------------------------
+  // Tráilers de TMDB mientras no se reproduce nada
+  // (TMDB entrega claves de YouTube, por eso se usa el reproductor de YouTube)
+  // ------------------------------------------------------------------
+  var TRAILER_CACHE = 'pelis-trailers-v1';
+  var TRAILER_HOURS = 12;
+  var TRAILER_COUNT = 10;
+  var trailers = { box: null, yt: null, caption: null, list: [], i: 0, errors: 0, token: 0 };
+  var ytApiPromise = null;
+
+  function shuffle(arr) {
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+
+  function loadYouTubeApi() {
+    if (ytApiPromise) return ytApiPromise;
+    ytApiPromise = new Promise(function (resolve, reject) {
+      if (window.YT && window.YT.Player) return resolve();
+      var prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = function () {
+        if (typeof prev === 'function') prev();
+        resolve();
+      };
+      var s = document.createElement('script');
+      s.src = 'https://www.youtube.com/iframe_api';
+      s.onerror = function () { ytApiPromise = null; reject(new Error('YouTube API')); };
+      document.head.appendChild(s);
+    });
+    return ytApiPromise;
+  }
+
+  function loadTrailerList() {
+    try {
+      var c = JSON.parse(localStorage.getItem(TRAILER_CACHE));
+      if (c && c.list && c.list.length && Date.now() - c.at < TRAILER_HOURS * 36e5) {
+        return Promise.resolve(shuffle(c.list.slice()));
+      }
+    } catch (e) { /* caché ilegible: se vuelve a pedir */ }
+
+    return tmdbGet('/movie/popular', { language: TMDB_LANG, page: 1 }).then(function (data) {
+      var movies = shuffle((data.results || []).slice()).slice(0, TRAILER_COUNT + 4);
+      return Promise.all(movies.map(function (m) {
+        return tmdbGet('/movie/' + m.id + '/videos', { language: TMDB_LANG, include_video_language: 'es,en,null' })
+          .then(function (v) {
+            var vids = (v.results || []).filter(function (x) { return x.site === 'YouTube' && x.type === 'Trailer'; });
+            vids.sort(function (a, b) {
+              return ((b.iso_639_1 === 'es') - (a.iso_639_1 === 'es')) || ((b.official ? 1 : 0) - (a.official ? 1 : 0));
+            });
+            return vids[0] ? { key: vids[0].key, title: m.title } : null;
+          })
+          .catch(function () { return null; });
+      }));
+    }).then(function (list) {
+      list = list.filter(Boolean).slice(0, TRAILER_COUNT);
+      if (list.length) {
+        try { localStorage.setItem(TRAILER_CACHE, JSON.stringify({ at: Date.now(), list: list })); } catch (e) {}
+      }
+      return list;
+    });
+  }
+
+  function stopTrailers() {
+    trailers.token++; // invalida cualquier carga pendiente
+    if (trailers.yt && typeof trailers.yt.destroy === 'function') {
+      try { trailers.yt.destroy(); } catch (e) {}
+    }
+    if (trailers.box && trailers.box.parentNode) trailers.box.parentNode.removeChild(trailers.box);
+    trailers.yt = null;
+    trailers.box = null;
+    trailers.caption = null;
+    var player = getPlayer();
+    if (player) player.style.display = '';
+  }
+
+  function showTrailer(i) {
+    if (!trailers.list.length || !trailers.box) return;
+    trailers.i = (i + trailers.list.length) % trailers.list.length;
+    var t = trailers.list[trailers.i];
+    trailers.caption.textContent = 'Tráiler: ' + t.title;
+    if (trailers.yt && trailers.yt.loadVideoById) trailers.yt.loadVideoById(t.key);
+  }
+
+  function nextTrailer(failed) {
+    trailers.errors = failed ? trailers.errors + 1 : 0;
+    if (trailers.errors >= trailers.list.length) { // ninguno se puede reproducir
+      stopTrailers();
+      return;
+    }
+    showTrailer(trailers.i + 1);
+  }
+
+  function startTrailers() {
+    var player = getPlayer();
+    if (!player || trailers.box) return;
+    // Solo cuando no hay nada reproduciéndose
+    if (player.currentSrc || player.getAttribute('src')) {
+      if (!player.ended) return;
+    }
+    var token = ++trailers.token;
+
+    Promise.all([loadTrailerList(), loadYouTubeApi()]).then(function (res) {
+      var list = res[0];
+      if (token !== trailers.token || !list.length || trailers.box) return;
+      var p = getPlayer();
+      if (!p || (!p.ended && (p.currentSrc || p.getAttribute('src')))) return; // alguien ya reprodujo algo
+
+      injectStyles();
+      trailers.list = list;
+      trailers.i = 0;
+      trailers.errors = 0;
+
+      var box = el('div', 'pelis-trailer');
+      var frame = el('div', 'pelis-trailer-frame');
+      var holder = el('div');
+      frame.appendChild(holder);
+      var bar = el('div', 'pelis-trailer-bar');
+      var caption = el('span', 'pelis-trailer-titulo');
+      caption.setAttribute('aria-live', 'polite');
+      var next = el('button', 'pelis-trailer-sig', 'Siguiente tráiler ⏭');
+      next.type = 'button';
+      next.addEventListener('click', function () { nextTrailer(false); });
+      bar.appendChild(caption);
+      bar.appendChild(next);
+      box.appendChild(frame);
+      box.appendChild(bar); // superpuesta (ver CSS), no suma altura
+
+      p.pause();
+      p.style.display = 'none';
+      p.parentNode.insertBefore(box, p);
+      trailers.box = box;
+      trailers.caption = caption;
+      caption.textContent = 'Tráiler: ' + list[0].title;
+
+      var vars = { autoplay: 1, mute: 1, rel: 0, playsinline: 1, modestbranding: 1 };
+      if (/^https?:$/.test(location.protocol)) vars.origin = location.origin;
+      trailers.yt = new YT.Player(holder, {
+        width: '100%',
+        height: '100%',
+        videoId: list[0].key,
+        playerVars: vars,
+        events: {
+          onReady: function (ev) { ev.target.mute(); ev.target.playVideo(); },
+          onStateChange: function (ev) {
+            if (ev.data === YT.PlayerState.PLAYING) trailers.errors = 0;
+            if (ev.data === YT.PlayerState.ENDED) nextTrailer(false);
+          },
+          onError: function () { nextTrailer(true); } // tráiler no incrustable o eliminado
+        }
+      });
+    }).catch(function (err) {
+      console.warn('pelis.js: no se pudieron cargar tráilers de TMDB', err);
+    });
   }
 
   // ------------------------------------------------------------------
@@ -755,7 +917,15 @@
       '.pelis-vacio{text-align:center;padding:20px;}',
       '.pelis-now{margin:8px 0;padding:8px 12px;border-radius:6px;background:rgba(0,0,0,.55);color:#fff;font-size:.95rem;}',
       '.pelis-now.is-error{background:rgba(160,0,30,.85);}',
-      '.pelis-now-link{color:#ffd54f;font-weight:bold;}'
+      '.pelis-now-link{color:#ffd54f;font-weight:bold;}',
+      // Mismas medidas que ".movie-player #videos video" para que el tamaño no cambie
+      '.pelis-trailer{position:relative;width:100%;}',
+      '.pelis-trailer-frame{position:relative;width:100%;aspect-ratio:16/9;max-height:78vh;background:#000;}',
+      '.pelis-trailer-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}',
+      // La barra va superpuesta arriba para no añadir altura al reproductor
+      '.pelis-trailer-bar{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 10px;background:linear-gradient(rgba(0,0,0,.75),transparent);color:#fff;font-size:.9rem;pointer-events:none;}',
+      '.pelis-trailer-sig{pointer-events:auto;padding:4px 12px;border:0;border-radius:6px;background:#ffc107;color:#000;font-weight:bold;cursor:pointer;}',
+      '.pelis-trailer-sig:hover{background:#ffca2c;}'
     ].join('\n');
     document.head.appendChild(style);
   }
@@ -957,5 +1127,12 @@
 
   if (window.customElements && !customElements.get('menu-component')) {
     customElements.define('menu-component', MenuComponent);
+  }
+
+  // Con el reproductor vacío, mostrar tráilers de TMDB
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', startTrailers);
+  } else {
+    startTrailers();
   }
 })();

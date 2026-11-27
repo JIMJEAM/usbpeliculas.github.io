@@ -245,10 +245,13 @@
         </footer>
     </div>
     </div>
-    <!--video-control&web-componet-->
-    <div id="videos"> <video class="video_item" id="video" width="320" height="240" autoplay muted loop controls>
-            <source src="">
-        </video> </div>
+     <!--video-control&web-componet-->
+    </div>
+    <div class="movie-player" id="reproducir">
+        <div id="videos"> <video class="video_item" id="video" width="320" height="240" autoplay muted loop controls>
+                <source src="">
+            </video> </div>
+    </div>
 
     <div class="container mt-5 mb-3">
         <button id="toggle-dynamic-gallery" class="btn btn-warning btn-lg btn-block w-100 fw-bold">
@@ -258,10 +261,11 @@
         <div id="dynamic-gallery-wrapper" style="display: none; margin-top: 20px;">
             <div id="dynamic-gallery-container"></div>
             <div class="text-center mt-3 mb-5">
-                <button id="load-more-btn" class="btn btn-primary btn-lg">Cargar más resultados</button>
+                <button id="load-more-btn #reproducir" class="btn btn-primary btn-lg">Cargar más resultados</button>
             </div>
         </div>
     </div>
+
 
     <menu-component></menu-component>
         <script src="js/m3u_loader.js"></script>
