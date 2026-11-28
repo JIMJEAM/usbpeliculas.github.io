@@ -14,6 +14,8 @@
   // Datos
   // ------------------------------------------------------------------
   var PELIS = [
+    {"t":"Hershey (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/ojd8Gu2bPsOzdMz6Ip5AYDu4Vki.jpg","e":"https://caseyseemavoid.com/e/hb61xshiuqot"},
+    {"t":"La nueva Focker (2026)","img":"https://image.tmdb.org/t/p/w500/kiagXCuuvdE28GspcvOXlfFI0J3.jpg","e":"https://vsembed.com/d0gzc"},
     {"t":"Sleepwalker (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/760SP4VsZagpyB9WLfeZykE3DFg.jpg","e":"https://arianathankspecial.com/e/o0qwhojl46ph"},
     {"t":"9 lunas (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/aQ9uc9CtgN05qedbD8aSFp6NQn5.jpg","e":"https://arianathankspecial.com/e/ylq9mvazr6tx"},
     {"t":"Un buen abogado (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/tVJITyPQXww6DypTDlpILM0Ppzi.jpg","e":"https://arianathankspecial.com/e/drkvdn9lmnl1"},
@@ -313,6 +315,7 @@
     {"t":"Thor: Amor y trueno","img":"https://image.tmdb.org/t/p/w342/4gHWDa9hngo4RJy4BImChkMHooi.jpg","v":"https://ia801500.us.archive.org/3/items/t-h-0-r/T_h0-r.mp4"},
     {"t":"Morbius","img":"https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/086a3ff3-cfc9-4353-b023-f99822788b9a/df3v63t-c19e83aa-1008-4bed-a072-90b87e74aede.jpg?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7InBhdGgiOiJcL2ZcLzA4NmEzZmYzLWNmYzktNDM1My1iMDIzLWY5OTgyMjc4OGI5YVwvZGYzdjYzdC1jMTllODNhYS0xMDA4LTRiZWQtYTA3Mi05MGI4N2U3NGFlZGUuanBnIn1dXSwiYXVkIjpbInVybjpzZXJ2aWNlOmZpbGUuZG93bmxvYWQiXX0.omw8Igy8csWoQHmfKpeWegP7FGMvOOVEDdNqNORCEJw","v":"https://ia902507.us.archive.org/14/items/m-0r-b-1-u-5./M0r_b1%20u5..mp4"},
     {"t":"Mortal Combat","img":"https://image.tmdb.org/t/p/original/t2GbiMJfO8txoihdJC8RsfK1ds7.jpg","v":"https://archive.org/download/m-0rt-4l-k-0mb-4/M0rt4l%20K0mb4%2B.mp4"},
+    {"t":"Rápidos y Furiosos 10","img":"https://image.tmdb.org/t/p/original/x3zlm6VxPvVrYWE3bHkYUQMR798.jpg","v":"https://objectstorage.us-phoenix-1.oraclecloud.com/n/axa4wow3dcia/b/bucket-20201001-1658/o/2023pelis%2Fjunn%2FVer%20R%C3%A1pidos%20y%20furiosos%20X%20online%20HD%20-%20Cuevana%202%20Espa%C3%B1ol_2.mp4"},
     {"t":"La Liga de la Justicia de Zack Snyder","img":"https://mundosuperman.com/wp-content/uploads/2020/05/Snyder-Cut.jpg","v":"http://ia601506.us.archive.org/6/items/meme-5/jus.mp4"}
   ];
 
