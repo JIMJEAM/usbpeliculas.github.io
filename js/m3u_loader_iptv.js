@@ -341,7 +341,7 @@ document.addEventListener('DOMContentLoaded', () => {
         downloadLink.href = playlistUrl;
         downloadLink.download = 'canales-autorizados.m3u';
         downloadLink.className = 'btn btn-warning fw-bold';
-        downloadLink.textContent = '⬇️ Descargar lista M3U';
+        downloadLink.textContent = '⬇️ Descargar lista M3U 2026';
 
         const appDownloadLink = document.createElement('a');
         appDownloadLink.href = 'https://pelisplaya.net/app-debug.apk';
