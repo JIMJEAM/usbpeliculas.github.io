@@ -23,7 +23,6 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
-import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
@@ -309,6 +308,9 @@ public final class MainActivity extends Activity {
 
             @Override
             public void onPlayerError(PlaybackException error) {
+                android.util.Log.e("MoviePlayer",
+                        "Error al reproducir " + selectedMovieName + " (" + error.getErrorCodeName() + ")",
+                        error);
                 if (reconnectAttempts < MAX_RECONNECT_ATTEMPTS && selectedUrl != null) {
                     reconnectAttempts++;
                     bufferingOverlay.setVisibility(View.VISIBLE);
@@ -322,7 +324,7 @@ public final class MainActivity extends Activity {
                 } else {
                     bufferingOverlay.setVisibility(View.GONE);
                     hasPlaybackError = true;
-                    statusText.setText("No se pudo reproducir este contenido. Prueba abrirlo en otro reproductor.");
+                    statusText.setText("Error de reproducción: " + error.getErrorCodeName());
                     if (!isFullscreen) openExternalButton.setVisibility(View.VISIBLE);
                 }
             }
@@ -589,18 +591,6 @@ public final class MainActivity extends Activity {
         movieAdapter = createMovieAdapter();
         movieList.setAdapter(movieAdapter);
         fullscreenMovieList.setAdapter(movieAdapter);
-        movieList.setOnItemClickListener((parent, view, position, id) ->
-                playSelectedMovie(parent, position));
-        fullscreenMovieList.setOnItemClickListener((parent, view, position, id) ->
-                playSelectedMovie(parent, position));
-    }
-
-    private void playSelectedMovie(AdapterView<?> parent, int position) {
-        Movie movie = (Movie) parent.getItemAtPosition(position);
-        if (movie != null) {
-            playMovie(movie);
-            setPlaylistPanelVisible(false);
-        }
     }
 
     private ArrayAdapter<Movie> createMovieAdapter() {
@@ -628,6 +618,10 @@ public final class MainActivity extends Activity {
                             * getResources().getDisplayMetrics().density));
                     poster.setVisibility(isMoviesMode ? View.VISIBLE : View.GONE);
                     if (isMoviesMode) loadPoster(movie.posterUrl, poster);
+                    row.setOnClickListener(view -> {
+                        playMovie(movie);
+                        setPlaylistPanelVisible(false);
+                    });
                 }
                 return row;
             }
