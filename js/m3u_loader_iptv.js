@@ -293,7 +293,11 @@ window.playChannelWithFallback = function (url) {
 // ── M3U Loader ───────────────────────────────────────────────────────────────
 
 document.addEventListener('DOMContentLoaded', () => {
-    const M3U_URL = 'https://raw.githubusercontent.com/TVPRO20/Megatv23/master/tv23.m3u';
+    const M3U_URLS = [
+        'https://raw.githubusercontent.com/TVPRO20/Megatv23/master/tv23.m3u',
+        'https://raw.githubusercontent.com/Socket80/Peliculas/ae80e09613c02c66b2134b70d768e0f5dfa54aea/m3u',
+        'https://raw.githubusercontent.com/santiagoalanezrocha55-ai/Lista-pelis-m3u/main/Peliculas'
+    ];
     let allVideos = [];
     let isFetched    = false;
 
@@ -340,8 +344,8 @@ document.addEventListener('DOMContentLoaded', () => {
         downloadLink.textContent = '⬇️ Descargar lista M3U';
 
         const appDownloadLink = document.createElement('a');
-        appDownloadLink.href = appUrl;
-        appDownloadLink.download = 'CanalesPlayer.apk';
+        appDownloadLink.href = 'https://raw.githubusercontent.com/TVPRO20/Megatv23/master/app-debug.apk';
+        appDownloadLink.download = 'app-debug.apk';
         appDownloadLink.className = 'btn btn-success fw-bold';
         appDownloadLink.textContent = '⬇️ Descargar app Android (APK)';
 
@@ -415,36 +419,45 @@ document.addEventListener('DOMContentLoaded', () => {
         const progressText = document.getElementById('progress-text');
         if (progressText) progressText.textContent = '⏳ Descargando catálogo...';
 
-        try {
-            let text;
-            try {
-                const response = await fetch(M3U_URL);
-                if (!response.ok) throw new Error('Network response was not ok');
-                text = await response.text();
-            } catch (errorA) {
-                console.warn('Falló Plan A (URL principal). Intentando Plan B proxy...', errorA);
-                if (progressText) progressText.textContent = '⏳ Intentando proxy...';
-                const M3U_URL_PLAN_B = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(M3U_URL);
-                const responseB = await fetch(M3U_URL_PLAN_B);
-                if (!responseB.ok) throw new Error('Network response was not ok en Plan B');
-                text = await responseB.text();
-            }
+        let lastError = null;
 
-            if (!text.trimStart().startsWith('#EXTM3U')) {
-                throw new Error('La respuesta recibida no parece ser una lista M3U válida.');
+        for (const url of M3U_URLS) {
+            try {
+                let text;
+                try {
+                    const response = await fetch(url);
+                    if (!response.ok) throw new Error('Network response was not ok');
+                    text = await response.text();
+                } catch (errorA) {
+                    console.warn(`Falló Plan A (${url}). Intentando Plan B proxy...`, errorA);
+                    if (progressText) progressText.textContent = '⏳ Intentando proxy...';
+                    const M3U_URL_PLAN_B = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url);
+                    const responseB = await fetch(M3U_URL_PLAN_B);
+                    if (!responseB.ok) throw new Error('Network response was not ok en Plan B');
+                    text = await responseB.text();
+                }
+
+                if (!text.trimStart().startsWith('#EXTM3U')) {
+                    throw new Error('La respuesta recibida no parece ser una lista M3U válida.');
+                }
+                parseM3U(text);
+                isFetched = true;
+                if (toggleBtn) { toggleBtn.textContent = '📂 Ocultar Catálogo'; toggleBtn.disabled = false; }
+                return; // Success, exit the loop
+            } catch (error) {
+                lastError = error;
+                console.warn(`Error con URL ${url}, intentando siguiente...`, error);
             }
-            parseM3U(text);
-            isFetched = true;
-            if (toggleBtn) { toggleBtn.textContent = '📂 Ocultar Catálogo'; toggleBtn.disabled = false; }
-        } catch (error) {
-            console.error('Error fetching M3U:', error);
-            if (wrapper) wrapper.style.display = 'none';
-            if (toggleBtn) {
-                toggleBtn.textContent = '🔄 Reintentar catálogo';
-                toggleBtn.disabled = false;
-            }
-            if (progressText) progressText.textContent = `❌ ${error.message || 'Error al cargar el catálogo'}`;
         }
+
+        // All URLs failed
+        console.error('Error fetching M3U from all sources:', lastError);
+        if (wrapper) wrapper.style.display = 'none';
+        if (toggleBtn) {
+            toggleBtn.textContent = '🔄 Reintentar catálogo';
+            toggleBtn.disabled = false;
+        }
+        if (progressText) progressText.textContent = `❌ ${lastError?.message || 'Error al cargar el catálogo'}`;
     }
 
     function parseM3U(data) {
