@@ -5,6 +5,8 @@ import android.app.PictureInPictureParams;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.res.Configuration;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.media.AudioManager;
 import android.net.Uri;
@@ -12,6 +14,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.LruCache;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.Rational;
@@ -26,6 +29,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Filter;
 import android.widget.FrameLayout;
+import android.widget.GridView;
 import android.widget.HorizontalScrollView;
 import android.widget.ImageButton;
 import android.widget.ImageView;
@@ -49,13 +53,17 @@ import androidx.media3.ui.PlayerView;
 
 import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.Locale;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.regex.Matcher;
@@ -64,7 +72,13 @@ import java.util.regex.Pattern;
 public final class MainActivity extends Activity {
     private static final Pattern GROUP_PATTERN = Pattern.compile("group-title=\"([^\"]*)\"");
     private static final Pattern DESCRIPTION_PATTERN = Pattern.compile("description=\"([^\"]*)\"");
-    private static final String MOVIES_URL = "https://pelisplaya.net/movies.m3u";
+    private static final Pattern POSTER_PATTERN = Pattern.compile("tvg-logo=\"([^\"]*)\"");
+    private static final String[] MOVIES_URLS = {
+            "https://raw.githubusercontent.com/TVPRO20/Newpelis22/master/pelis22.m3u",
+            "https://raw.githubusercontent.com/Socket80/Peliculas/ae80e09613c02c66b2134b70d768e0f5dfa54aea/m3u",
+            "https://raw.githubusercontent.com/santiagoalanezrocha55-ai/Lista-pelis-m3u/main/Peliculas",
+            "https://pelisplaya.net/movies.m3u"
+    };
     private static final long PLAYER_CONTROLS_HIDE_DELAY_MS = 5000;
     private static final int MAX_RECONNECT_ATTEMPTS = 3;
 
@@ -72,6 +86,14 @@ public final class MainActivity extends Activity {
     private final ArrayList<Movie> displayedMovies = new ArrayList<>();
     private final ArrayList<String> categories = new ArrayList<>();
     private final ExecutorService ioExecutor = Executors.newSingleThreadExecutor();
+    private final ExecutorService posterExecutor = Executors.newFixedThreadPool(3);
+    private final Set<String> loadingPosters = Collections.synchronizedSet(new HashSet<>());
+    private final LruCache<String, Bitmap> posterCache = new LruCache<String, Bitmap>(8 * 1024) {
+        @Override
+        protected int sizeOf(String key, Bitmap bitmap) {
+            return Math.max(1, bitmap.getByteCount() / 1024);
+        }
+    };
     private final Handler controlsHandler = new Handler(Looper.getMainLooper());
     private final Runnable hidePlayerControlsRunnable = this::hidePlayerControls;
     private final Runnable hideGestureHudRunnable = this::hideGestureHud;
@@ -104,7 +126,7 @@ public final class MainActivity extends Activity {
     private SeekBar volumeSeekBar;
     private View volumeControls;
     private View fullscreenMoviePanel;
-    private ListView movieList;
+    private GridView movieList;
     private ListView fullscreenMovieList;
     private LinearLayout categoryContainer;
     private HorizontalScrollView categoryScrollView;
@@ -137,6 +159,53 @@ public final class MainActivity extends Activity {
         loadBundledMovies();
         refreshMovies();
         showPlayerControls();
+    }
+
+    private void loadPoster(String posterUrl, ImageView posterView) {
+        posterView.setTag(posterUrl);
+        Bitmap cachedPoster = posterUrl == null || posterUrl.isEmpty()
+                ? null : posterCache.get(posterUrl);
+        if (cachedPoster != null) {
+            posterView.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            posterView.setImageBitmap(cachedPoster);
+            return;
+        }
+
+        posterView.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+        posterView.setImageResource(android.R.drawable.ic_menu_gallery);
+        if (posterUrl == null || !(posterUrl.startsWith("http://")
+                || posterUrl.startsWith("https://")) || !loadingPosters.add(posterUrl)) return;
+
+        posterExecutor.execute(() -> {
+            Bitmap bitmap = null;
+            HttpURLConnection connection = null;
+            try {
+                connection = (HttpURLConnection) new URL(posterUrl).openConnection();
+                connection.setConnectTimeout(7000);
+                connection.setReadTimeout(10000);
+                connection.setInstanceFollowRedirects(true);
+                try (InputStream input = connection.getInputStream()) {
+                    bitmap = BitmapFactory.decodeStream(input);
+                }
+                if (bitmap != null) posterCache.put(posterUrl, bitmap);
+            } catch (IOException error) {
+                android.util.Log.w("MoviePlayer", "No se pudo cargar la portada.", error);
+            } finally {
+                if (connection != null) connection.disconnect();
+                loadingPosters.remove(posterUrl);
+            }
+
+            if (bitmap != null) {
+                Bitmap loadedBitmap = bitmap;
+                runOnUiThread(() -> {
+                    if (!isFinishing() && !isDestroyed()
+                            && posterUrl.equals(posterView.getTag())) {
+                            posterView.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                        posterView.setImageBitmap(loadedBitmap);
+                    }
+                });
+            }
+        });
     }
 
     private void initViews() {
@@ -549,12 +618,12 @@ public final class MainActivity extends Activity {
                 if (movie != null) {
                     TextView title = row.findViewById(R.id.movieTitle);
                     TextView genre = row.findViewById(R.id.movieGenre);
-                    TextView description = row.findViewById(R.id.movieDescription);
+                    ImageView poster = row.findViewById(R.id.moviePoster);
                     title.setText(movie.name);
                     genre.setText(movie.genre);
-                    genre.setVisibility(View.VISIBLE);
-                    description.setText(movie.description);
-                    description.setVisibility(View.VISIBLE);
+                    genre.setVisibility(movie.genre == null || movie.genre.trim().isEmpty()
+                            ? View.GONE : View.VISIBLE);
+                    loadPoster(movie.posterUrl, poster);
                 }
                 return row;
             }
@@ -571,7 +640,9 @@ public final class MainActivity extends Activity {
                                     || (movie.genre != null && movie.genre.equalsIgnoreCase(currentCategory));
                             boolean matchesQuery = query.isEmpty()
                                     || movie.name.toLowerCase(Locale.ROOT).contains(query)
-                                    || (movie.genre != null && movie.genre.toLowerCase(Locale.ROOT).contains(query));
+                                    || (movie.genre != null && movie.genre.toLowerCase(Locale.ROOT).contains(query))
+                                    || (movie.description != null
+                                    && movie.description.toLowerCase(Locale.ROOT).contains(query));
                             if (matchesCategory && matchesQuery) {
                                 filtered.add(movie);
                             }
@@ -694,24 +765,33 @@ public final class MainActivity extends Activity {
     }
 
     private ArrayList<Movie> downloadMovies() throws IOException {
-        HttpURLConnection connection = (HttpURLConnection) new URL(MOVIES_URL).openConnection();
-        connection.setConnectTimeout(10000);
-        connection.setReadTimeout(15000);
-        connection.setInstanceFollowRedirects(true);
-        connection.setRequestProperty("Accept", "audio/x-mpegurl, application/vnd.apple.mpegurl, text/plain");
+        IOException lastError = null;
+        for (String moviesUrl : MOVIES_URLS) {
+            HttpURLConnection connection = null;
+            try {
+                connection = (HttpURLConnection) new URL(moviesUrl).openConnection();
+                connection.setConnectTimeout(7000);
+                connection.setReadTimeout(10000);
+                connection.setInstanceFollowRedirects(true);
+                connection.setRequestProperty("Accept",
+                        "audio/x-mpegurl, application/vnd.apple.mpegurl, text/plain");
 
-        try {
-            int responseCode = connection.getResponseCode();
-            if (responseCode < 200 || responseCode >= 300) {
-                throw new IOException("El servidor respondió con HTTP " + responseCode + ".");
+                int responseCode = connection.getResponseCode();
+                if (responseCode < 200 || responseCode >= 300) {
+                    throw new IOException("El servidor respondió con HTTP " + responseCode + ".");
+                }
+                try (BufferedReader reader = new BufferedReader(new InputStreamReader(
+                        connection.getInputStream(), StandardCharsets.UTF_8))) {
+                    return parseMovies(reader);
+                }
+            } catch (IOException error) {
+                lastError = error;
+                android.util.Log.w("MoviePlayer", "No se pudo cargar la lista M3U: " + moviesUrl, error);
+            } finally {
+                if (connection != null) connection.disconnect();
             }
-            try (BufferedReader reader = new BufferedReader(new InputStreamReader(
-                    connection.getInputStream(), StandardCharsets.UTF_8))) {
-                return parseMovies(reader);
-            }
-        } finally {
-            connection.disconnect();
         }
+        throw lastError == null ? new IOException("No hay listas M3U disponibles.") : lastError;
     }
 
     private ArrayList<Movie> parseMovies(BufferedReader reader) throws IOException {
@@ -725,7 +805,8 @@ public final class MainActivity extends Activity {
                 currentInfo = line;
             } else if (!line.isEmpty() && !line.startsWith("#") && currentInfo != null
                     && (line.startsWith("http://") || line.startsWith("https://"))) {
-                parsedMovies.add(new Movie(parseName(currentInfo), parseDescription(currentInfo), line, parseGroup(currentInfo)));
+                parsedMovies.add(new Movie(parseName(currentInfo), parseDescription(currentInfo),
+                        line, parseGroup(currentInfo), parsePoster(currentInfo)));
                 currentInfo = null;
             }
         }
@@ -760,6 +841,11 @@ public final class MainActivity extends Activity {
 
     private String parseGroup(String extinf) {
         Matcher matcher = GROUP_PATTERN.matcher(extinf);
+        return matcher.find() ? matcher.group(1).trim() : "";
+    }
+
+    private String parsePoster(String extinf) {
+        Matcher matcher = POSTER_PATTERN.matcher(extinf);
         return matcher.find() ? matcher.group(1).trim() : "";
     }
 
@@ -893,6 +979,7 @@ public final class MainActivity extends Activity {
     protected void onDestroy() {
         super.onDestroy();
         ioExecutor.shutdownNow();
+        posterExecutor.shutdownNow();
         controlsHandler.removeCallbacks(hidePlayerControlsRunnable);
         controlsHandler.removeCallbacks(hideGestureHudRunnable);
         if (player != null) {

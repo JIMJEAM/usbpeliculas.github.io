@@ -9,12 +9,14 @@ final class Movie {
     final String description;
     final String videoUrl;
     final String genre;
+    final String posterUrl;
 
-    Movie(String name, String description, String videoUrl, String genre) {
+    Movie(String name, String description, String videoUrl, String genre, String posterUrl) {
         this.name = name;
         this.description = description;
         this.videoUrl = videoUrl;
         this.genre = genre;
+        this.posterUrl = posterUrl;
     }
 
     @Override
