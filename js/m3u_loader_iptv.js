@@ -344,8 +344,8 @@ document.addEventListener('DOMContentLoaded', () => {
         downloadLink.textContent = '⬇️ Descargar lista M3U 2026';
 
         const appDownloadLink = document.createElement('a');
-        appDownloadLink.href = 'https://pelisplaya.net/app-debug.apk';
-        appDownloadLink.download = 'app-debug.apk';
+        appDownloadLink.href = 'https://pelisplaya.net/CanalesPlayer.apk';
+        appDownloadLink.download = 'CanalesPlayer.apk';
         appDownloadLink.className = 'btn btn-success fw-bold';
         appDownloadLink.textContent = '⬇️ Descargar app Android (APK)';
 
