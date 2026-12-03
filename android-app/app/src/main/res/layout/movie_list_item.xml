@@ -20,7 +20,7 @@
         android:layout_width="match_parent"
         android:layout_height="150dp"
         android:background="#172033"
-        android:contentDescription="Portada de película"
+        android:contentDescription="Portada o logo"
         android:scaleType="centerCrop" />
 
     <TextView

@@ -20,6 +20,20 @@ android {
     }
 }
 
+def generatedChannelsAssets = layout.buildDirectory.dir('generated/channelsAssets')
+
+android.sourceSets.main.assets.srcDir(generatedChannelsAssets)
+
+tasks.register('copyAuthorizedChannels', Copy) {
+    from(rootProject.file('../canales-autorizados.m3u'))
+    into(generatedChannelsAssets)
+    rename { 'channels.m3u' }
+}
+
+tasks.named('preBuild').configure {
+    dependsOn(tasks.named('copyAuthorizedChannels'))
+}
+
 dependencies {
     implementation 'androidx.media3:media3-exoplayer:1.11.1'
     implementation 'androidx.media3:media3-exoplayer-hls:1.11.1'

@@ -27,7 +27,6 @@ import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.Filter;
 import android.widget.FrameLayout;
 import android.widget.GridView;
 import android.widget.HorizontalScrollView;
@@ -73,6 +72,7 @@ public final class MainActivity extends Activity {
     private static final Pattern GROUP_PATTERN = Pattern.compile("group-title=\"([^\"]*)\"");
     private static final Pattern DESCRIPTION_PATTERN = Pattern.compile("description=\"([^\"]*)\"");
     private static final Pattern POSTER_PATTERN = Pattern.compile("tvg-logo=\"([^\"]*)\"");
+    private static final Pattern TVG_NAME_PATTERN = Pattern.compile("tvg-name=\"([^\"]*)\"");
     private static final String[] MOVIES_URLS = {
             "https://raw.githubusercontent.com/TVPRO20/Newpelis22/master/pelis22.m3u",
             "https://raw.githubusercontent.com/Socket80/Peliculas/ae80e09613c02c66b2134b70d768e0f5dfa54aea/m3u",
@@ -105,6 +105,7 @@ public final class MainActivity extends Activity {
     private String currentCategory = "Todos";
     private int reconnectAttempts = 0;
 
+    private boolean isMoviesMode;
     private boolean isRefreshingMovies = false;
 
     private View rootLayout;
@@ -156,8 +157,8 @@ public final class MainActivity extends Activity {
         setupVolumeControls();
         setupGestures();
         setupMovieAdapters();
-        loadBundledMovies();
-        refreshMovies();
+        loadChannels();
+        updateModeUi();
         showPlayerControls();
     }
 
@@ -272,7 +273,7 @@ public final class MainActivity extends Activity {
         });
         closePlaylistButton.setOnClickListener(view -> setPlaylistPanelVisible(false));
         openExternalButton.setOnClickListener(view -> openSelectedMovieExternally());
-        refreshMoviesButton.setOnClickListener(view -> refreshMovies());
+        refreshMoviesButton.setOnClickListener(view -> toggleContentMode());
 
         searchInput.addTextChangedListener(new TextWatcher() {
             @Override
@@ -297,7 +298,7 @@ public final class MainActivity extends Activity {
             public void onPlaybackStateChanged(int playbackState) {
                 if (playbackState == Player.STATE_BUFFERING) {
                     bufferingOverlay.setVisibility(View.VISIBLE);
-                    bufferingText.setText("Cargando película...");
+                    bufferingText.setText("Cargando transmisión...");
                 } else if (playbackState == Player.STATE_READY) {
                     bufferingOverlay.setVisibility(View.GONE);
                     reconnectAttempts = 0;
@@ -321,7 +322,7 @@ public final class MainActivity extends Activity {
                 } else {
                     bufferingOverlay.setVisibility(View.GONE);
                     hasPlaybackError = true;
-                    statusText.setText("No se pudo reproducir esta película. Prueba abrirlo en otro reproductor.");
+                    statusText.setText("No se pudo reproducir este contenido. Prueba abrirlo en otro reproductor.");
                     if (!isFullscreen) openExternalButton.setVisibility(View.VISIBLE);
                 }
             }
@@ -545,7 +546,7 @@ public final class MainActivity extends Activity {
     private void setPlaylistPanelVisible(boolean visible) {
         fullscreenMoviePanel.setVisibility(visible ? View.VISIBLE : View.GONE);
         playlistToggleButton.setContentDescription(visible
-                ? "Ocultar lista de películas" : "Mostrar lista de películas sobre el video");
+                ? "Ocultar lista de reproducción" : "Mostrar lista de reproducción sobre el video");
         showPlayerControls();
     }
 
@@ -623,54 +624,33 @@ public final class MainActivity extends Activity {
                     genre.setText(movie.genre);
                     genre.setVisibility(movie.genre == null || movie.genre.trim().isEmpty()
                             ? View.GONE : View.VISIBLE);
-                    loadPoster(movie.posterUrl, poster);
+                    row.setMinimumHeight(Math.round((isMoviesMode ? 180 : 60)
+                            * getResources().getDisplayMetrics().density));
+                    poster.setVisibility(isMoviesMode ? View.VISIBLE : View.GONE);
+                    if (isMoviesMode) loadPoster(movie.posterUrl, poster);
                 }
                 return row;
             }
 
-            @Override
-            public Filter getFilter() {
-                return new Filter() {
-                    @Override
-                    protected FilterResults performFiltering(CharSequence constraint) {
-                        String query = constraint == null ? "" : constraint.toString().trim().toLowerCase(Locale.ROOT);
-                        ArrayList<Movie> filtered = new ArrayList<>();
-                        for (Movie movie : allMovies) {
-                            boolean matchesCategory = currentCategory.equals("Todos")
-                                    || (movie.genre != null && movie.genre.equalsIgnoreCase(currentCategory));
-                            boolean matchesQuery = query.isEmpty()
-                                    || movie.name.toLowerCase(Locale.ROOT).contains(query)
-                                    || (movie.genre != null && movie.genre.toLowerCase(Locale.ROOT).contains(query))
-                                    || (movie.description != null
-                                    && movie.description.toLowerCase(Locale.ROOT).contains(query));
-                            if (matchesCategory && matchesQuery) {
-                                filtered.add(movie);
-                            }
-                        }
-                        FilterResults results = new FilterResults();
-                        results.values = filtered;
-                        results.count = filtered.size();
-                        return results;
-                    }
-
-                    @Override
-                    @SuppressWarnings("unchecked")
-                    protected void publishResults(CharSequence constraint, FilterResults results) {
-                        displayedMovies.clear();
-                        if (results.values != null) {
-                            displayedMovies.addAll((ArrayList<Movie>) results.values);
-                        }
-                        notifyDataSetChanged();
-                    }
-                };
-            }
         };
     }
 
     private void applyCurrentFilters() {
-        if (movieAdapter != null) {
-            movieAdapter.getFilter().filter(searchInput.getText().toString());
+        if (movieAdapter == null) return;
+
+        String query = searchInput.getText().toString().trim().toLowerCase(Locale.ROOT);
+        displayedMovies.clear();
+        for (Movie movie : allMovies) {
+            boolean matchesCategory = currentCategory.equals("Todos")
+                    || (movie.genre != null && movie.genre.equalsIgnoreCase(currentCategory));
+            boolean matchesQuery = query.isEmpty()
+                    || movie.name.toLowerCase(Locale.ROOT).contains(query)
+                    || (movie.genre != null && movie.genre.toLowerCase(Locale.ROOT).contains(query))
+                    || (movie.description != null
+                    && movie.description.toLowerCase(Locale.ROOT).contains(query));
+            if (matchesCategory && matchesQuery) displayedMovies.add(movie);
         }
+        movieAdapter.notifyDataSetChanged();
     }
 
     private void updateCategoriesBar() {
@@ -716,43 +696,70 @@ public final class MainActivity extends Activity {
         }
     }
 
-    private void loadBundledMovies() {
+    private void loadChannels() {
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(
-                getAssets().open("movies.m3u"), StandardCharsets.UTF_8))) {
-            ArrayList<Movie> bundledMovies = parseMovies(reader);
-            replaceMovies(bundledMovies);
-            statusText.setText(bundledMovies.size() + " películas (lista incluida en la app)");
+                getAssets().open("channels.m3u"), StandardCharsets.UTF_8))) {
+            ArrayList<Movie> channels = parseMovies(reader);
+            replaceMovies(channels);
+            statusText.setText(channels.size() + " canales disponibles");
         } catch (IOException error) {
-            statusText.setText("No se pudo cargar movies.m3u: " + error.getMessage());
+            android.util.Log.e("MoviePlayer", "No se pudo cargar la lista de canales incluida.", error);
+            allMovies.clear();
+            displayedMovies.clear();
+            updateCategoriesBar();
+            applyCurrentFilters();
+            statusText.setText("No se pudo cargar la lista local de canales.");
         }
     }
 
+    private void toggleContentMode() {
+        isMoviesMode = !isMoviesMode;
+        currentCategory = "Todos";
+        searchInput.setText("");
+        updateModeUi();
+
+        if (isMoviesMode) {
+            allMovies.clear();
+            displayedMovies.clear();
+            updateCategoriesBar();
+            movieAdapter.notifyDataSetChanged();
+            statusText.setText("Cargando catálogo de películas...");
+            refreshMovies();
+        } else {
+            loadChannels();
+        }
+    }
+
+    private void updateModeUi() {
+        refreshMoviesButton.setText(isMoviesMode ? "Ver canales" : "Ver películas");
+        appTitle.setText(isMoviesMode ? "CanalesPlayer · Películas" : "CanalesPlayer · Canales");
+        searchInput.setHint(isMoviesMode ? "Buscar películas..." : "Buscar canales...");
+        movieList.setNumColumns(isMoviesMode ? GridView.AUTO_FIT : 1);
+    }
+
     private void refreshMovies() {
-        if (isRefreshingMovies) return;
+        if (isRefreshingMovies || !isMoviesMode) return;
 
         isRefreshingMovies = true;
-        refreshMoviesButton.setEnabled(false);
-        statusText.setText("Comprobando actualizaciones de la lista...");
 
         ioExecutor.execute(() -> {
             try {
                 ArrayList<Movie> updatedMovies = downloadMovies();
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) return;
+                    if (!isMoviesMode) {
+                        finishMovieRefresh();
+                        return;
+                    }
                     replaceMovies(updatedMovies);
-                    statusText.setText(updatedMovies.size() + " películas (lista actualizada)");
+                    statusText.setText(updatedMovies.size() + " películas disponibles");
                     finishMovieRefresh();
                 });
             } catch (IOException error) {
                 android.util.Log.w("MoviePlayer", "No se pudo actualizar la lista M3U.", error);
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) return;
-                    int availableMovies = displayedMovies.size();
-                    if (availableMovies > 0) {
-                        statusText.setText("Se conserva la lista local (" + availableMovies + " películas).");
-                    } else {
-                        statusText.setText("No se pudo descargar la lista ni cargar la copia local.");
-                    }
+                    if (isMoviesMode) statusText.setText("No se pudo cargar películas. Los canales siguen disponibles.");
                     finishMovieRefresh();
                 });
             }
@@ -761,7 +768,6 @@ public final class MainActivity extends Activity {
 
     private void finishMovieRefresh() {
         isRefreshingMovies = false;
-        refreshMoviesButton.setEnabled(true);
     }
 
     private ArrayList<Movie> downloadMovies() throws IOException {
@@ -824,6 +830,10 @@ public final class MainActivity extends Activity {
     }
 
     private String parseName(String extinf) {
+        Matcher tvgNameMatcher = TVG_NAME_PATTERN.matcher(extinf);
+        if (tvgNameMatcher.find() && !tvgNameMatcher.group(1).trim().isEmpty()) {
+            return tvgNameMatcher.group(1).trim();
+        }
         int comma = extinf.lastIndexOf(',');
         if (comma >= 0 && comma < extinf.length() - 1) {
             return extinf.substring(comma + 1).trim();
