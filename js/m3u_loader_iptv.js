@@ -344,7 +344,7 @@ document.addEventListener('DOMContentLoaded', () => {
         downloadLink.textContent = '⬇️ Descargar lista M3U';
 
         const appDownloadLink = document.createElement('a');
-        appDownloadLink.href = 'https://raw.githubusercontent.com/TVPRO20/Megatv23/master/app-debug.apk';
+        appDownloadLink.href = 'https://pelisplaya.net/app-debug.apk';
         appDownloadLink.download = 'app-debug.apk';
         appDownloadLink.className = 'btn btn-success fw-bold';
         appDownloadLink.textContent = '⬇️ Descargar app Android (APK)';
