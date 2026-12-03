@@ -2,8 +2,6 @@ plugins {
     id 'com.android.application'
 }
 
-def channelsAssetDir = layout.buildDirectory.dir('generated/channelsAssets')
-
 android {
     namespace 'com.jimjeam.canalesplayer'
     compileSdk 36
@@ -12,28 +10,14 @@ android {
         applicationId 'com.jimjeam.canalesplayer'
         minSdk 23
         targetSdk 36
-        versionCode 6
-        versionName '1.5'
+        versionCode 7
+        versionName '1.6'
     }
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
-
-    sourceSets {
-        main.assets.srcDir(channelsAssetDir)
-    }
-}
-
-tasks.register('copyChannelsM3u', Copy) {
-    from(rootProject.file('../canales-autorizados.m3u'))
-    into(channelsAssetDir)
-    rename { 'channels.m3u' }
-}
-
-tasks.named('preBuild').configure {
-    dependsOn tasks.named('copyChannelsM3u')
 }
 
 dependencies {

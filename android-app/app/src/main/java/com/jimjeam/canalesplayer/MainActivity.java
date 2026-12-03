@@ -464,7 +464,7 @@ public final class MainActivity extends Activity {
                 WindowCompat.getInsetsController(getWindow(), rootLayout);
         if (fullscreen) {
             insetsController.setSystemBarsBehavior(
-                    WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENTBars_BY_SWIPE);
+                    WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
             insetsController.hide(WindowInsetsCompat.Type.systemBars());
         } else {
             insetsController.show(WindowInsetsCompat.Type.systemBars());
