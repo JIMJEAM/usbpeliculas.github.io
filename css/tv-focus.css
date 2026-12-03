@@ -1,0 +1,163 @@
+/*
+ * Smart TV D-pad Focus States
+ * Extends estilos.css for TV-optimized navigation
+ * Designed for 1920x1080 displays with remote control navigation
+ */
+
+:root {
+  --tv-bg-primary: #0D0D0D;
+  --tv-bg-card: #1A1A1A;
+  --tv-text-primary: #FFFFFF;
+  --tv-text-secondary: #B3B3B3;
+  --tv-accent-primary: #E50914;
+  --tv-accent-secondary: #14F1E5;
+  --tv-focus-glow: 0 0 12px rgba(229, 9, 20, 0.7);
+  --tv-focus-glow-bright: 0 0 20px rgba(229, 9, 20, 0.9);
+}
+
+/* Base focusable elements for TV navigation */
+[data-dpad="true"],
+button,
+a,
+.movie-poster,
+.category-tab {
+  position: relative;
+  transition: all 0.2s ease-out;
+}
+
+/* Movie poster focus state - large glow for TV visibility */
+.movie-poster[data-dpad="true"]:focus,
+.movie-poster[data-dpad="true"].tv-focused {
+  outline: 4px solid var(--tv-accent-primary);
+  box-shadow: var(--tv-focus-glow-bright);
+  transform: scale(1.08);
+  z-index: 10;
+  border-radius: 8px;
+}
+
+/* Carousel item focus */
+.pelicula[data-dpad="true"]:focus {
+  outline: 3px solid var(--tv-accent-primary);
+  box-shadow: var(--tv-focus-glow);
+  transform: scale(1.06);
+}
+
+/* Play button focus - prominent for action */
+.pelicula-principal .boton[data-dpad="true"]:focus {
+  background: var(--tv-accent-primary) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 0 0 4px #FFFFFF, 0 0 12px var(--tv-accent-primary);
+  transform: scale(1.1);
+}
+
+/* Category tab focus */
+.category-tab[data-dpad="true"]:focus,
+.category-tab[data-dpad="true"].tv-focused {
+  background: var(--tv-accent-primary);
+  color: #FFFFFF;
+  border-bottom: 4px solid var(--tv-accent-primary);
+  margin: 0 4px;
+}
+
+/* Arrow button focus */
+.flecha-izquierda[data-dpad="true"]:focus,
+.flecha-derecha[data-dpad="true"]:focus {
+  background: rgba(229, 9, 20, 0.9);
+  opacity: 1;
+  visibility: visible;
+  box-shadow: var(--tv-focus-glow);
+}
+
+/* Navigation menu focus */
+header nav a[data-dpad="true"]:focus {
+  color: var(--tv-accent-primary);
+  border-bottom: 2px solid var(--tv-accent-primary);
+}
+
+/* Button focus states */
+button[data-dpad="true"]:focus,
+.tv-button[data-dpad="true"]:focus {
+  background: var(--tv-accent-primary);
+  color: #FFFFFF;
+  box-shadow: 0 0 0 3px currentColor;
+}
+
+/* Input field focus */
+input[data-dpad="true"]:focus,
+select[data-dpad="true"]:focus {
+  border-color: var(--tv-accent-primary);
+  box-shadow: 0 0 0 4px var(--tv-accent-primary);
+}
+
+/* Focus trap for modal dialogs */
+.focus-trap [data-dpad="true"]:focus {
+  position: sticky;
+  top: 20px;
+}
+
+/* Smooth transition for all focus states */
+[data-dpad="true"] {
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+/* Animation keyframes for focus effects */
+@keyframes focus-pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+@keyframes focus-glow-pulse {
+  0%, 100% { box-shadow: var(--tv-focus-glow); }
+  50% { box-shadow: var(--tv-focus-glow-bright); }
+}
+
+/* Play icon pulse on focus for prominent action buttons */
+.movie-poster[data-dpad="true"]:focus .play-icon,
+.pelicula-principal .boton[data-dpad="true"]:focus i {
+  animation: focus-pulse 1s infinite ease-in-out;
+}
+
+/* High-contrast mode support for accessible TV viewing */
+@media (prefers-contrast: high) {
+  [data-dpad="true"]:focus {
+    border-width: 5px;
+    outline: 2px solid #FFFFFF;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  [data-dpad="true"] {
+    transition: none;
+  }
+
+  [data-dpad="true"]:focus {
+    transform: none;
+  }
+}
+
+/*
+ * Responsive adjustments for TV viewing distances
+ * Larger touch targets at smaller viewport sizes
+ */
+@media screen and (max-width: 1920px) {
+  .movie-poster[data-dpad="true"]:focus {
+    transform: scale(1.1);
+  }
+}
+
+@media screen and (max-width: 1280px) {
+  .movie-poster[data-dpad="true"]:focus {
+    transform: scale(1.15);
+  }
+}
+
+/* Ensure focus is always visible during auto-hiding */
+.player-controls-reveal:focus-within {
+  opacity: 1 !important;
+  visibility: visible !important;
+}

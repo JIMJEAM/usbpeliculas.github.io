@@ -13,7 +13,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingBottom="8dp"
-        android:text="Player IPTV M3U"
+        android:text="Movie Player"
         android:textColor="#FFFFFF"
         android:textSize="22sp"
         android:textStyle="bold" />
@@ -22,7 +22,7 @@
         android:id="@+id/searchInput"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Buscar canal"
+        android:hint="Buscar película"
         android:inputType="text"
         android:singleLine="true"
         android:textColor="#FFFFFF"
@@ -105,7 +105,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="12dp"
-                android:text="Cargando señal en vivo..."
+                android:text="Cargando película..."
                 android:textColor="#FFFFFF"
                 android:textSize="14sp" />
         </LinearLayout>
@@ -163,7 +163,7 @@
             android:layout_gravity="bottom|end"
             android:layout_margin="8dp"
             android:background="@drawable/player_control_background"
-            android:contentDescription="Mostrar lista de canales sobre el video"
+            android:contentDescription="Mostrar lista de películas sobre el video"
             android:focusable="true"
             android:focusableInTouchMode="true"
             android:padding="12dp"
@@ -172,7 +172,7 @@
             android:tint="#FFFFFF" />
 
         <LinearLayout
-            android:id="@+id/fullscreenChannelPanel"
+            android:id="@+id/fullscreenMoviePanel"
             android:layout_width="280dp"
             android:layout_height="match_parent"
             android:layout_gravity="top|end"
@@ -194,7 +194,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:paddingStart="8dp"
-                    android:text="Lista de canales"
+                    android:text="Lista de películas"
                     android:textColor="#FFFFFF"
                     android:textSize="16sp"
                     android:textStyle="bold" />
@@ -204,7 +204,7 @@
                     android:layout_width="44dp"
                     android:layout_height="44dp"
                     android:background="@drawable/player_control_background"
-                    android:contentDescription="Cerrar lista de canales"
+                    android:contentDescription="Cerrar lista de películas"
                     android:focusable="true"
                     android:focusableInTouchMode="true"
                     android:padding="11dp"
@@ -214,7 +214,7 @@
             </LinearLayout>
 
             <ListView
-                android:id="@+id/fullscreenChannelList"
+                android:id="@+id/fullscreenMovieList"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1"
@@ -291,7 +291,7 @@
             android:tint="#FFFFFF" />
     </LinearLayout>
 
-    <!-- Horizontal Category Tabs (Segmented bar like xuper_app) -->
+    <!-- Horizontal Category Tabs (Genre tabs like downloader-by-aftvnews.apk) -->
     <HorizontalScrollView
         android:id="@+id/categoryScrollView"
         android:layout_width="match_parent"
@@ -315,15 +315,15 @@
         android:layout_height="wrap_content"
         android:paddingTop="2dp"
         android:paddingBottom="4dp"
-        android:text="Elige un canal para reproducirlo"
+        android:text="Elige una película para reproducirla"
         android:textColor="#D8DEE9"
         android:textSize="14sp" />
 
     <Button
-        android:id="@+id/refreshChannelsButton"
+        android:id="@+id/refreshMoviesButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Actualizar lista" />
+        android:text="Actualizar lista de películas" />
 
     <Button
         android:id="@+id/openExternalButton"
@@ -333,7 +333,7 @@
         android:visibility="gone" />
 
     <ListView
-        android:id="@+id/channelList"
+        android:id="@+id/movieList"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"

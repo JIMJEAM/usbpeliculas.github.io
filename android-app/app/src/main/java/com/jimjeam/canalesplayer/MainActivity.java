@@ -63,12 +63,13 @@ import java.util.regex.Pattern;
 
 public final class MainActivity extends Activity {
     private static final Pattern GROUP_PATTERN = Pattern.compile("group-title=\"([^\"]*)\"");
-    private static final String CHANNELS_URL = "https://pelisplaya.net/canales-autorizados.m3u";
+    private static final Pattern DESCRIPTION_PATTERN = Pattern.compile("description=\"([^\"]*)\"");
+    private static final String MOVIES_URL = "https://pelisplaya.net/movies.m3u";
     private static final long PLAYER_CONTROLS_HIDE_DELAY_MS = 5000;
     private static final int MAX_RECONNECT_ATTEMPTS = 3;
 
-    private final ArrayList<Channel> allChannels = new ArrayList<>();
-    private final ArrayList<Channel> displayedChannels = new ArrayList<>();
+    private final ArrayList<Movie> allMovies = new ArrayList<>();
+    private final ArrayList<Movie> displayedMovies = new ArrayList<>();
     private final ArrayList<String> categories = new ArrayList<>();
     private final ExecutorService ioExecutor = Executors.newSingleThreadExecutor();
     private final Handler controlsHandler = new Handler(Looper.getMainLooper());
@@ -78,9 +79,11 @@ public final class MainActivity extends Activity {
     private ExoPlayer player;
     private String selectedUrl;
     private String selectedMimeType;
-    private String selectedChannelName = "";
+    private String selectedMovieName = "";
     private String currentCategory = "Todos";
     private int reconnectAttempts = 0;
+
+    private boolean isRefreshingMovies = false;
 
     private View rootLayout;
     private TextView appTitle;
@@ -88,7 +91,7 @@ public final class MainActivity extends Activity {
     private PlayerView playerView;
     private TextView statusText;
     private Button openExternalButton;
-    private Button refreshChannelsButton;
+    private Button refreshMoviesButton;
     private ImageButton resizeModeButton;
     private ImageButton pipToggleButton;
     private ImageButton fullscreenToggleButton;
@@ -100,9 +103,9 @@ public final class MainActivity extends Activity {
     private EditText searchInput;
     private SeekBar volumeSeekBar;
     private View volumeControls;
-    private View fullscreenChannelPanel;
-    private ListView channelList;
-    private ListView fullscreenChannelList;
+    private View fullscreenMoviePanel;
+    private ListView movieList;
+    private ListView fullscreenMovieList;
     private LinearLayout categoryContainer;
     private HorizontalScrollView categoryScrollView;
     private LinearLayout gestureHud;
@@ -111,8 +114,7 @@ public final class MainActivity extends Activity {
     private LinearLayout bufferingOverlay;
     private TextView bufferingText;
 
-    private ArrayAdapter<Channel> channelAdapter;
-    private boolean isRefreshingChannels;
+    private ArrayAdapter<Movie> movieAdapter;
     private boolean isFillScreen;
     private boolean isFullscreen;
     private boolean isAutoFullscreen;
@@ -131,10 +133,9 @@ public final class MainActivity extends Activity {
         setupPlayer();
         setupVolumeControls();
         setupGestures();
-        setupChannelAdapters();
-
-        loadBundledChannels();
-        refreshChannels();
+        setupMovieAdapters();
+        loadBundledMovies();
+        refreshMovies();
         showPlayerControls();
     }
 
@@ -144,17 +145,17 @@ public final class MainActivity extends Activity {
         playerContainer = findViewById(R.id.playerContainer);
         playerView = findViewById(R.id.playerView);
         searchInput = findViewById(R.id.searchInput);
-        channelList = findViewById(R.id.channelList);
+        movieList = findViewById(R.id.movieList);
         statusText = findViewById(R.id.statusText);
         openExternalButton = findViewById(R.id.openExternalButton);
-        refreshChannelsButton = findViewById(R.id.refreshChannelsButton);
+        refreshMoviesButton = findViewById(R.id.refreshMoviesButton);
         resizeModeButton = findViewById(R.id.resizeModeButton);
         pipToggleButton = findViewById(R.id.pipToggleButton);
         fullscreenToggleButton = findViewById(R.id.fullscreenToggleButton);
         playlistToggleButton = findViewById(R.id.playlistToggleButton);
         closePlaylistButton = findViewById(R.id.closePlaylistButton);
-        fullscreenChannelPanel = findViewById(R.id.fullscreenChannelPanel);
-        fullscreenChannelList = findViewById(R.id.fullscreenChannelList);
+        fullscreenMoviePanel = findViewById(R.id.fullscreenMoviePanel);
+        fullscreenMovieList = findViewById(R.id.fullscreenMovieList);
         volumeControls = findViewById(R.id.volumeControls);
         volumeSeekBar = findViewById(R.id.volumeSeekBar);
         muteButton = findViewById(R.id.muteButton);
@@ -194,15 +195,15 @@ public final class MainActivity extends Activity {
         });
 
         playlistToggleButton.setOnClickListener(view -> {
-            if (fullscreenChannelPanel.getVisibility() == View.VISIBLE) {
+            if (fullscreenMoviePanel.getVisibility() == View.VISIBLE) {
                 setPlaylistPanelVisible(false);
             } else {
                 setPlaylistPanelVisible(true);
             }
         });
         closePlaylistButton.setOnClickListener(view -> setPlaylistPanelVisible(false));
-        openExternalButton.setOnClickListener(view -> openSelectedChannelExternally());
-        refreshChannelsButton.setOnClickListener(view -> refreshChannels());
+        openExternalButton.setOnClickListener(view -> openSelectedMovieExternally());
+        refreshMoviesButton.setOnClickListener(view -> refreshMovies());
 
         searchInput.addTextChangedListener(new TextWatcher() {
             @Override
@@ -227,12 +228,12 @@ public final class MainActivity extends Activity {
             public void onPlaybackStateChanged(int playbackState) {
                 if (playbackState == Player.STATE_BUFFERING) {
                     bufferingOverlay.setVisibility(View.VISIBLE);
-                    bufferingText.setText("Cargando señal en vivo...");
+                    bufferingText.setText("Cargando película...");
                 } else if (playbackState == Player.STATE_READY) {
                     bufferingOverlay.setVisibility(View.GONE);
                     reconnectAttempts = 0;
                     hasPlaybackError = false;
-                    statusText.setText("En vivo: " + selectedChannelName);
+                    statusText.setText("Reproduciendo: " + selectedMovieName);
                 }
             }
 
@@ -241,7 +242,7 @@ public final class MainActivity extends Activity {
                 if (reconnectAttempts < MAX_RECONNECT_ATTEMPTS && selectedUrl != null) {
                     reconnectAttempts++;
                     bufferingOverlay.setVisibility(View.VISIBLE);
-                    bufferingText.setText("Reconectando canal (" + reconnectAttempts + "/" + MAX_RECONNECT_ATTEMPTS + ")...");
+                    bufferingText.setText("Reconectando (" + reconnectAttempts + "/" + MAX_RECONNECT_ATTEMPTS + ")...");
                     controlsHandler.postDelayed(() -> {
                         if (player != null && selectedUrl != null) {
                             player.prepare();
@@ -251,7 +252,7 @@ public final class MainActivity extends Activity {
                 } else {
                     bufferingOverlay.setVisibility(View.GONE);
                     hasPlaybackError = true;
-                    statusText.setText("No se pudo reproducir este stream. Prueba abrirlo en otra app.");
+                    statusText.setText("No se pudo reproducir esta película. Prueba abrirlo en otro reproductor.");
                     if (!isFullscreen) openExternalButton.setVisibility(View.VISIBLE);
                 }
             }
@@ -336,7 +337,7 @@ public final class MainActivity extends Activity {
                 pipBuilder.setAspectRatio(new Rational(16, 9));
                 enterPictureInPictureMode(pipBuilder.build());
             } catch (Exception e) {
-                android.util.Log.w("CanalesPlayer", "Error al activar Picture-in-Picture", e);
+                android.util.Log.w("MoviePlayer", "Error al activar Picture-in-Picture", e);
             }
         }
     }
@@ -353,9 +354,9 @@ public final class MainActivity extends Activity {
             volumeControls.setVisibility(View.GONE);
             categoryScrollView.setVisibility(View.GONE);
             statusText.setVisibility(View.GONE);
-            refreshChannelsButton.setVisibility(View.GONE);
+            refreshMoviesButton.setVisibility(View.GONE);
             openExternalButton.setVisibility(View.GONE);
-            channelList.setVisibility(View.GONE);
+            movieList.setVisibility(View.GONE);
             ViewGroup.LayoutParams params = playerContainer.getLayoutParams();
             params.height = ViewGroup.LayoutParams.MATCH_PARENT;
             playerContainer.setLayoutParams(params);
@@ -444,8 +445,8 @@ public final class MainActivity extends Activity {
         volumeControls.setVisibility(visibility);
         categoryScrollView.setVisibility(visibility);
         statusText.setVisibility(visibility);
-        refreshChannelsButton.setVisibility(visibility);
-        channelList.setVisibility(visibility);
+        refreshMoviesButton.setVisibility(visibility);
+        movieList.setVisibility(visibility);
         openExternalButton.setVisibility(!fullscreen && hasPlaybackError ? View.VISIBLE : View.GONE);
 
         ViewGroup.LayoutParams playerParams = playerContainer.getLayoutParams();
@@ -463,7 +464,7 @@ public final class MainActivity extends Activity {
                 WindowCompat.getInsetsController(getWindow(), rootLayout);
         if (fullscreen) {
             insetsController.setSystemBarsBehavior(
-                    WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                    WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENTBars_BY_SWIPE);
             insetsController.hide(WindowInsetsCompat.Type.systemBars());
         } else {
             insetsController.show(WindowInsetsCompat.Type.systemBars());
@@ -473,9 +474,9 @@ public final class MainActivity extends Activity {
     }
 
     private void setPlaylistPanelVisible(boolean visible) {
-        fullscreenChannelPanel.setVisibility(visible ? View.VISIBLE : View.GONE);
+        fullscreenMoviePanel.setVisibility(visible ? View.VISIBLE : View.GONE);
         playlistToggleButton.setContentDescription(visible
-                ? "Ocultar lista de canales" : "Mostrar lista de canales sobre el video");
+                ? "Ocultar lista de películas" : "Mostrar lista de películas sobre el video");
         showPlayerControls();
     }
 
@@ -494,7 +495,7 @@ public final class MainActivity extends Activity {
         pipToggleButton.setVisibility(View.VISIBLE);
         fullscreenToggleButton.setVisibility(View.VISIBLE);
         playlistToggleButton.setVisibility(View.VISIBLE);
-        closePlaylistButton.setVisibility(fullscreenChannelPanel.getVisibility() == View.VISIBLE
+        closePlaylistButton.setVisibility(fullscreenMoviePanel.getVisibility() == View.VISIBLE
                 ? View.VISIBLE : View.INVISIBLE);
         controlsHandler.postDelayed(hidePlayerControlsRunnable, PLAYER_CONTROLS_HIDE_DELAY_MS);
     }
@@ -514,47 +515,46 @@ public final class MainActivity extends Activity {
         closePlaylistButton.setVisibility(View.INVISIBLE);
     }
 
-    private void setupChannelAdapters() {
-        channelAdapter = createChannelAdapter();
-        channelList.setAdapter(channelAdapter);
-        fullscreenChannelList.setAdapter(channelAdapter);
-        channelList.setOnItemClickListener((parent, view, position, id) ->
-                playSelectedChannel(parent, position));
-        fullscreenChannelList.setOnItemClickListener((parent, view, position, id) ->
-                playSelectedChannel(parent, position));
+    private void setupMovieAdapters() {
+        movieAdapter = createMovieAdapter();
+        movieList.setAdapter(movieAdapter);
+        fullscreenMovieList.setAdapter(movieAdapter);
+        movieList.setOnItemClickListener((parent, view, position, id) ->
+                playSelectedMovie(parent, position));
+        fullscreenMovieList.setOnItemClickListener((parent, view, position, id) ->
+                playSelectedMovie(parent, position));
     }
 
-    private void playSelectedChannel(AdapterView<?> parent, int position) {
-        Channel channel = (Channel) parent.getItemAtPosition(position);
-        if (channel != null) {
-            playChannel(channel);
+    private void playSelectedMovie(AdapterView<?> parent, int position) {
+        Movie movie = (Movie) parent.getItemAtPosition(position);
+        if (movie != null) {
+            playMovie(movie);
             setPlaylistPanelVisible(false);
         }
     }
 
-    private ArrayAdapter<Channel> createChannelAdapter() {
-        return new ArrayAdapter<Channel>(
+    private ArrayAdapter<Movie> createMovieAdapter() {
+        return new ArrayAdapter<Movie>(
                 this,
-                R.layout.channel_list_item,
-                R.id.channelName,
-                displayedChannels
+                R.layout.movie_list_item,
+                R.id.movieTitle,
+                displayedMovies
         ) {
             @Override
             public View getView(int position, View convertView, ViewGroup parent) {
                 View row = convertView == null
-                        ? MainActivity.this.getLayoutInflater().inflate(R.layout.channel_list_item, parent, false)
+                        ? MainActivity.this.getLayoutInflater().inflate(R.layout.movie_list_item, parent, false)
                         : convertView;
-                Channel channel = getItem(position);
-                if (channel != null) {
-                    TextView name = row.findViewById(R.id.channelName);
-                    TextView group = row.findViewById(R.id.channelGroup);
-                    name.setText(channel.name);
-                    if (channel.group != null && !channel.group.isEmpty() && !channel.group.equals("-")) {
-                        group.setText(channel.group);
-                        group.setVisibility(View.VISIBLE);
-                    } else {
-                        group.setVisibility(View.GONE);
-                    }
+                Movie movie = getItem(position);
+                if (movie != null) {
+                    TextView title = row.findViewById(R.id.movieTitle);
+                    TextView genre = row.findViewById(R.id.movieGenre);
+                    TextView description = row.findViewById(R.id.movieDescription);
+                    title.setText(movie.name);
+                    genre.setText(movie.genre);
+                    genre.setVisibility(View.VISIBLE);
+                    description.setText(movie.description);
+                    description.setVisibility(View.VISIBLE);
                 }
                 return row;
             }
@@ -565,15 +565,15 @@ public final class MainActivity extends Activity {
                     @Override
                     protected FilterResults performFiltering(CharSequence constraint) {
                         String query = constraint == null ? "" : constraint.toString().trim().toLowerCase(Locale.ROOT);
-                        ArrayList<Channel> filtered = new ArrayList<>();
-                        for (Channel channel : allChannels) {
+                        ArrayList<Movie> filtered = new ArrayList<>();
+                        for (Movie movie : allMovies) {
                             boolean matchesCategory = currentCategory.equals("Todos")
-                                    || (channel.group != null && channel.group.equalsIgnoreCase(currentCategory));
+                                    || (movie.genre != null && movie.genre.equalsIgnoreCase(currentCategory));
                             boolean matchesQuery = query.isEmpty()
-                                    || channel.name.toLowerCase(Locale.ROOT).contains(query)
-                                    || (channel.group != null && channel.group.toLowerCase(Locale.ROOT).contains(query));
+                                    || movie.name.toLowerCase(Locale.ROOT).contains(query)
+                                    || (movie.genre != null && movie.genre.toLowerCase(Locale.ROOT).contains(query));
                             if (matchesCategory && matchesQuery) {
-                                filtered.add(channel);
+                                filtered.add(movie);
                             }
                         }
                         FilterResults results = new FilterResults();
@@ -585,9 +585,9 @@ public final class MainActivity extends Activity {
                     @Override
                     @SuppressWarnings("unchecked")
                     protected void publishResults(CharSequence constraint, FilterResults results) {
-                        displayedChannels.clear();
+                        displayedMovies.clear();
                         if (results.values != null) {
-                            displayedChannels.addAll((ArrayList<Channel>) results.values);
+                            displayedMovies.addAll((ArrayList<Movie>) results.values);
                         }
                         notifyDataSetChanged();
                     }
@@ -597,17 +597,17 @@ public final class MainActivity extends Activity {
     }
 
     private void applyCurrentFilters() {
-        if (channelAdapter != null) {
-            channelAdapter.getFilter().filter(searchInput.getText().toString());
+        if (movieAdapter != null) {
+            movieAdapter.getFilter().filter(searchInput.getText().toString());
         }
     }
 
     private void updateCategoriesBar() {
         LinkedHashSet<String> distinctGroups = new LinkedHashSet<>();
         distinctGroups.add("Todos");
-        for (Channel channel : allChannels) {
-            if (channel.group != null && !channel.group.trim().isEmpty() && !channel.group.trim().equals("-")) {
-                distinctGroups.add(channel.group.trim());
+        for (Movie movie : allMovies) {
+            if (movie.genre != null && !movie.genre.trim().isEmpty() && !movie.genre.trim().equals("-")) {
+                distinctGroups.add(movie.genre.trim());
             }
         }
         categories.clear();
@@ -645,56 +645,56 @@ public final class MainActivity extends Activity {
         }
     }
 
-    private void loadBundledChannels() {
+    private void loadBundledMovies() {
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(
-                getAssets().open("channels.m3u"), StandardCharsets.UTF_8))) {
-            ArrayList<Channel> bundledChannels = parseChannels(reader);
-            replaceChannels(bundledChannels);
-            statusText.setText(bundledChannels.size() + " canales (lista incluida en la app)");
+                getAssets().open("movies.m3u"), StandardCharsets.UTF_8))) {
+            ArrayList<Movie> bundledMovies = parseMovies(reader);
+            replaceMovies(bundledMovies);
+            statusText.setText(bundledMovies.size() + " películas (lista incluida en la app)");
         } catch (IOException error) {
-            statusText.setText("No se pudo cargar channels.m3u: " + error.getMessage());
+            statusText.setText("No se pudo cargar movies.m3u: " + error.getMessage());
         }
     }
 
-    private void refreshChannels() {
-        if (isRefreshingChannels) return;
+    private void refreshMovies() {
+        if (isRefreshingMovies) return;
 
-        isRefreshingChannels = true;
-        refreshChannelsButton.setEnabled(false);
+        isRefreshingMovies = true;
+        refreshMoviesButton.setEnabled(false);
         statusText.setText("Comprobando actualizaciones de la lista...");
 
         ioExecutor.execute(() -> {
             try {
-                ArrayList<Channel> updatedChannels = downloadChannels();
+                ArrayList<Movie> updatedMovies = downloadMovies();
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) return;
-                    replaceChannels(updatedChannels);
-                    statusText.setText(updatedChannels.size() + " canales (lista actualizada)");
-                    finishChannelRefresh();
+                    replaceMovies(updatedMovies);
+                    statusText.setText(updatedMovies.size() + " películas (lista actualizada)");
+                    finishMovieRefresh();
                 });
             } catch (IOException error) {
-                android.util.Log.w("CanalesPlayer", "No se pudo actualizar la lista M3U.", error);
+                android.util.Log.w("MoviePlayer", "No se pudo actualizar la lista M3U.", error);
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) return;
-                    int availableChannels = displayedChannels.size();
-                    if (availableChannels > 0) {
-                        statusText.setText("Se conserva la lista local (" + availableChannels + " canales).");
+                    int availableMovies = displayedMovies.size();
+                    if (availableMovies > 0) {
+                        statusText.setText("Se conserva la lista local (" + availableMovies + " películas).");
                     } else {
                         statusText.setText("No se pudo descargar la lista ni cargar la copia local.");
                     }
-                    finishChannelRefresh();
+                    finishMovieRefresh();
                 });
             }
         });
     }
 
-    private void finishChannelRefresh() {
-        isRefreshingChannels = false;
-        refreshChannelsButton.setEnabled(true);
+    private void finishMovieRefresh() {
+        isRefreshingMovies = false;
+        refreshMoviesButton.setEnabled(true);
     }
 
-    private ArrayList<Channel> downloadChannels() throws IOException {
-        HttpURLConnection connection = (HttpURLConnection) new URL(CHANNELS_URL).openConnection();
+    private ArrayList<Movie> downloadMovies() throws IOException {
+        HttpURLConnection connection = (HttpURLConnection) new URL(MOVIES_URL).openConnection();
         connection.setConnectTimeout(10000);
         connection.setReadTimeout(15000);
         connection.setInstanceFollowRedirects(true);
@@ -707,15 +707,15 @@ public final class MainActivity extends Activity {
             }
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(
                     connection.getInputStream(), StandardCharsets.UTF_8))) {
-                return parseChannels(reader);
+                return parseMovies(reader);
             }
         } finally {
             connection.disconnect();
         }
     }
 
-    private ArrayList<Channel> parseChannels(BufferedReader reader) throws IOException {
-        ArrayList<Channel> parsedChannels = new ArrayList<>();
+    private ArrayList<Movie> parseMovies(BufferedReader reader) throws IOException {
+        ArrayList<Movie> parsedMovies = new ArrayList<>();
         String currentInfo = null;
         String line;
 
@@ -725,19 +725,19 @@ public final class MainActivity extends Activity {
                 currentInfo = line;
             } else if (!line.isEmpty() && !line.startsWith("#") && currentInfo != null
                     && (line.startsWith("http://") || line.startsWith("https://"))) {
-                parsedChannels.add(new Channel(parseName(currentInfo), parseGroup(currentInfo), line));
+                parsedMovies.add(new Movie(parseName(currentInfo), parseDescription(currentInfo), line, parseGroup(currentInfo)));
                 currentInfo = null;
             }
         }
-        if (parsedChannels.isEmpty()) {
-            throw new IOException("La lista recibida no contiene canales válidos.");
+        if (parsedMovies.isEmpty()) {
+            throw new IOException("La lista recibida no contiene películas válidas.");
         }
-        return parsedChannels;
+        return parsedMovies;
     }
 
-    private void replaceChannels(ArrayList<Channel> updatedChannels) {
-        allChannels.clear();
-        allChannels.addAll(updatedChannels);
+    private void replaceMovies(ArrayList<Movie> updatedMovies) {
+        allMovies.clear();
+        allMovies.addAll(updatedMovies);
         updateCategoriesBar();
         applyCurrentFilters();
     }
@@ -747,7 +747,15 @@ public final class MainActivity extends Activity {
         if (comma >= 0 && comma < extinf.length() - 1) {
             return extinf.substring(comma + 1).trim();
         }
-        return "Canal sin nombre";
+        return "Película sin nombre";
+    }
+
+    private String parseDescription(String extinf) {
+        Matcher matcher = DESCRIPTION_PATTERN.matcher(extinf);
+        if (matcher.find()) {
+            return matcher.group(1).trim();
+        }
+        return "";
     }
 
     private String parseGroup(String extinf) {
@@ -755,16 +763,16 @@ public final class MainActivity extends Activity {
         return matcher.find() ? matcher.group(1).trim() : "";
     }
 
-    private void playChannel(Channel channel) {
-        selectedUrl = channel.url;
-        selectedChannelName = channel.name;
-        selectedMimeType = inferMimeType(channel.url);
+    private void playMovie(Movie movie) {
+        selectedUrl = movie.videoUrl;
+        selectedMovieName = movie.name;
+        selectedMimeType = inferMimeType(movie.videoUrl);
         reconnectAttempts = 0;
         hasPlaybackError = false;
         openExternalButton.setVisibility(View.GONE);
-        statusText.setText("Cargando: " + channel.name);
+        statusText.setText("Cargando: " + movie.name);
 
-        MediaItem.Builder mediaItem = new MediaItem.Builder().setUri(channel.url);
+        MediaItem.Builder mediaItem = new MediaItem.Builder().setUri(movie.videoUrl);
         if (selectedMimeType != null) mediaItem.setMimeType(selectedMimeType);
 
         player.setMediaItem(mediaItem.build());
@@ -787,16 +795,16 @@ public final class MainActivity extends Activity {
         return null;
     }
 
-    private void openSelectedChannelExternally() {
+    private void openSelectedMovieExternally() {
         if (selectedUrl == null) return;
 
         Intent intent = new Intent(Intent.ACTION_VIEW);
         intent.setDataAndType(Uri.parse(selectedUrl),
                 selectedMimeType == null ? "video/*" : selectedMimeType);
         try {
-            startActivity(Intent.createChooser(intent, "Abrir canal con"));
+            startActivity(Intent.createChooser(intent, "Abrir película con"));
         } catch (ActivityNotFoundException error) {
-            statusText.setText("No hay otra app instalada que pueda abrir este canal.");
+            statusText.setText("No hay otra app instalada que pueda abrir esta película.");
         }
     }
 
@@ -810,10 +818,10 @@ public final class MainActivity extends Activity {
     public boolean dispatchKeyEvent(KeyEvent event) {
         if (event.getAction() == KeyEvent.ACTION_DOWN && isNavigationKey(event.getKeyCode())) {
             boolean controlsWereHidden = !arePlayerControlsVisible;
-            boolean channelListHasFocus = channelList.hasFocus() || fullscreenChannelList.hasFocus();
+            boolean movieListHasFocus = movieList.hasFocus() || fullscreenMovieList.hasFocus();
             showPlayerControls();
 
-            if (controlsWereHidden && !channelListHasFocus) {
+            if (controlsWereHidden && !movieListHasFocus) {
                 playlistToggleButton.requestFocus();
                 if (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_CENTER
                         || event.getKeyCode() == KeyEvent.KEYCODE_ENTER) {
@@ -869,7 +877,7 @@ public final class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (fullscreenChannelPanel.getVisibility() == View.VISIBLE) {
+        if (fullscreenMoviePanel.getVisibility() == View.VISIBLE) {
             setPlaylistPanelVisible(false);
             return;
         }
