@@ -14,6 +14,12 @@
   // Datos
   // ------------------------------------------------------------------
   var PELIS = [
+    {"t":"El Abogado de Dios (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/lJWLUmRct5ypp2l38s42mB2a0f7.jpg","e":"https://vsembed.com/4602b"},
+    {"t":"Bight (2026)","img":"https://media.themoviedb.org/t/p/w300_and_h450_face/y1koE0HE4PpI3wEWp0zrOXsEH4J.jpg","e":"https://loritrainingstate.com/e/yx2vnz97wv1g"},
+    {"t":"Ghosts: The Possession of Button House (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/2gpk2qdgMGCvju44Lp04rTBT86G.jpg","e":"https://vsembed.com/s579c"},
+    {"t":"Hechizo: Bienvenidos a Hexe (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/zPaypaMulDEVhuTCN1hPN1Hg4DI.jpg","e":"https://vsembed.com/bf9hh"},
+    {"t":"Quasimodo, el alma de París (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/bde3VFwOQuidv0RnXoOwFFYVOyS.jpg","e":"https://vsembed.com/mgc43"},
+    {"t":"Las nuevas desventuras de Cliff Booth (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/40bbOEa0ISI1KQmQmy2zQ2DD0tD.jpg","e":"https://vsembed.com/l9se1"},
     {"t":"All for Christmas (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/nTGaI42KKPH8qongGzygDFcQriS.jpg","e":"https://streamwish.to/e/9vxp5ovr9o5s"},
     {"t":"Hershey (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/ojd8Gu2bPsOzdMz6Ip5AYDu4Vki.jpg","e":"https://caseyseemavoid.com/e/hb61xshiuqot"},
     {"t":"La nueva Focker (2026)","img":"https://image.tmdb.org/t/p/w500/kiagXCuuvdE28GspcvOXlfFI0J3.jpg","e":"https://vsembed.com/d0gzc"},
