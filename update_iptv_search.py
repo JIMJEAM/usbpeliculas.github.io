@@ -54,9 +54,14 @@ for file in files_to_update:
         
         # Insertar barra y progreso antes del botón "Cargar Catálogo"
         search_div = '<div class="container mt-5 mb-3">'
-        if search_div in content:
-            new_section = search_div + "\n\n" + barra + "\n\n" + progres + "\n\n" + "                    "
-            content = content.replace(search_div, new_section)
+        if search_div in content and 'id="channel-search-input"' not in content:
+            new_section = search_div + "\n\n" + barra
+            if 'id="catalog-progress"' not in content:
+                new_section += "\n\n" + progres
+            new_section += "\n\n                    "
+            content = content.replace(search_div, new_section, 1)
+        elif 'id="channel-search-input"' in content:
+            print(f"SKIP: {file} - ya tiene barra de búsqueda")
         
         # Agregar script antes de </body> si no existe
         if "BÚSQUEDA DE CANALES" not in content:
