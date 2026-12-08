@@ -14,6 +14,12 @@
   // Datos
   // ------------------------------------------------------------------
   var PELIS = [
+    {"t":"Unbearable Christmas (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/8GFwwkwj4X7a5ejPlsRGuWSZ6PU.jpg","e":"https://vsembed.com/zpcxv"},
+    {"t":"Mickey's Home Alone (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/hep9N53jnwpyqhQydjDuvtYHDsS.jpg","e":"https://vsembed.com/evyz3"},
+    {"t":"Maddie's Secret (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/aC1t9UU6DWiS3s4no7OezFdiyKt.jpg","e":"https://vsembed.com/xasnh"},
+    {"t":"La ventana abierta (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/vbaxpqGGVnZ43mZRg0ro4OpHCwZ.jpg","e":"https://streamwish.to/e/f4v8fp8gpi06"},
+    {"t":"El niño (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/eEdONSVZOE4PanWM8QeRGK0tx2A.jpg","e":"https://vsembed.com/9lrln"},
+    {"t":"Bob Esponja: Feliz Navidad, Sr. Plankton (2026)","img":"https://imgs.search.brave.com/z80CGSOMWyYRls02ARePkhowKAepwlgAvzEfJy2fwS4/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9waWNz/LmZpbG1hZmZpbml0/eS5jb20vc3Bvbmdl/Ym9iX3NxdWFyZXBh/bnRzX21lcnJ5X2No/cmlzdG1hc19tcl9w/bGFua3Rvbi00Mzg4/ODQ2NjQtbW1lZC5q/cGc","e":"https://vsembed.com/yunnr"},
     {"t":"El Abogado de Dios (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/lJWLUmRct5ypp2l38s42mB2a0f7.jpg","e":"https://vsembed.com/4602b"},
     {"t":"Bight (2026)","img":"https://media.themoviedb.org/t/p/w300_and_h450_face/y1koE0HE4PpI3wEWp0zrOXsEH4J.jpg","e":"https://loritrainingstate.com/e/yx2vnz97wv1g"},
     {"t":"Ghosts: The Possession of Button House (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/2gpk2qdgMGCvju44Lp04rTBT86G.jpg","e":"https://vsembed.com/s579c"},
