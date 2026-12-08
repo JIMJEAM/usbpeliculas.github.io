@@ -64,7 +64,7 @@
     {"t":"Avedon (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/ziyEHM0P1TgvhVXIqqguoMAD0TJ.jpg","e":"https://caseyseemavoid.com/e/oejuzfel8v3u"},
     {"t":"Como robar un banco (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/xS35fgWgRdF2em5MGxg5WG9dPKd.jpg","e":"https://caseyseemavoid.com/e/ukrmnzxtfcfw"},
     {"t":"Heartland (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/zhxlzxBlO1sWB1rPn7RmAoeQ2na.jpg","e":"https://caseyseemavoid.com/e/aoqdxg59kx6g"},
-    {"t":"La Psicopata (2026)","img":"https://mx.web.img2.acsta.net/c_310_420/img/06/d1/06d147ca04f80b0ecb3b4ed27fb59dd3.jpg","e":"https://caseyseemavoid.com/e/9rivk3rrbfaw"},
+    {"t":"La Psicopata (2026)","img":"https://mx.web.img2.acsta.net/c_310_420/img/06/d1/06d147ca04f80b0ecb3b4ed27fb59dd3.jpg","e":"https://streamwish.to/e/nnrfyko2oj5d"},
     {"t":"Ebenezer: Los fantasmas de Navidad (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/ekfB30eDEJAHHEW7yI4gLcq0k3A.jpg","e":"https://streamwish.to/e/ork8phpus011"},
     {"t":"La venganza del Charro Negro (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/in3F0moyJ5EDpwRmXRFV9UVac1B.jpg","e":"https://streamwish.to/e/ar5trq9zafd4"},
     {"t":"Insecta (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/3FzjY7P79R5sb3hCQUWEy7MT6Fs.jpg","e":"https://streamwish.to/e/80whngibhku3"},
