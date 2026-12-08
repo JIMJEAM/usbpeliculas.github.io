@@ -32,7 +32,7 @@
     {"t":"Sleepwalker (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/760SP4VsZagpyB9WLfeZykE3DFg.jpg","e":"https://arianathankspecial.com/e/o0qwhojl46ph"},
     {"t":"9 lunas (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/aQ9uc9CtgN05qedbD8aSFp6NQn5.jpg","e":"https://arianathankspecial.com/e/ylq9mvazr6tx"},
     {"t":"Spider-Man: Un nuevo día (2026)","img":"https://image.tmdb.org/t/p/w342/fBFjaDWfNslvrs6bJjknmG27wOS.jpg","e":"https://vsembed.com/tviy"},
-    {"t":"Un buen abogado. (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/tVJITyPQXww6DypTDlpILM0Ppzi.jpg","e":"https://streamwish.to/e/e8pph96r0iaw"},
+    {"t":"Un buen abogado-- (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/tVJITyPQXww6DypTDlpILM0Ppzi.jpg","e":"https://streamwish.to/e/e8pph96r0iaw"},
     {"t":"The 12 Dates of Christmas (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/w82vKEoYNZ9SxYxvccxO85CnZKE.jpg","e":"https://streamwish.to/e/6twx3fg51ujj"},
     {"t":"Don't Let the Sun (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/aRVlgVMyCuEHiPlGbnOydsVaD85.jpg","e":"https://streamwish.to/e/oxu2w723eupg"},
     {"t":"The Restoration at Grayson Manor (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/m9aKkiCwlQWri27z9WEwezfkUcw.jpg","e":"https://streamwish.to/e/kz8phkn9el9b"},
