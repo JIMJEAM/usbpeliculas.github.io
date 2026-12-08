@@ -39,8 +39,8 @@ class Menu extends HTMLElement {
             <a href="series24-7retromagico.html ">
             <img src="https://static-cdn.jtvnw.net/jtv_user_pictures/525b2544-96a9-41eb-b61f-947526294ebd-profile_banner-480.jpeg " class="img-thumbnail " alt="... " class="w-50 "></a>
             
-            <a href="series24-7toonami.html ">
-            <img src="https://i.ytimg.com/vi/EX2hKdZE9O0/maxresdefault.jpg " class="img-thumbnail alt="... " class="w-50 "></a>
+            <a href="series24-7retroplus.html ">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRadLiRQyJhylsoy4IdnJq3GGaCwYxvjOwk2Ut5ea6igg&s=10 " class="img-thumbnail alt="... " class="w-50 "></a>
 
             <a href="series24-7cine1.html ">
             <img src="https://i0.wp.com/zoomf7.net/wp-content/uploads/2020/03/sala-de-cine.jpg " class="img-thumbnail " alt="... " class="w-50 "></a>
@@ -78,7 +78,7 @@ class Menu extends HTMLElement {
             class="img-thumbnail " alt="... " class="w-50 "></a>
             
             <a href="series24-7alternative.html ">
-            <img src="https://d14c63magvk61v.cloudfront.net/hls/22865/stingray-rock-alternative/poster_20200717_232723.jpg " 
+            <img src="/imagenes/Alternative.png " 
             class="img-thumbnail " alt="... " class="w-50 "></a>
 
             <a href="series24-7neotv.html ">
