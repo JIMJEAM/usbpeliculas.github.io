@@ -28,7 +28,7 @@ class Menu extends HTMLElement {
             <img src="../imagenes/twitch247.png" class="img-thumbnail " alt="... " class="w-50 "></a>
             
             <a href="series24-7series2.html ">
-            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSZSt__saWKZI-WHtXjPchZ8joqqqscW-Lnk3wgzZv8DVs9vR2bUhqsvskXJg40ooBXtBw&usqp=CAU " class="img-thumbnail " alt="... " class="w-50 "></a>
+            <img src="/imagenes/Pelimex.png" class="img-thumbnail " alt="... " class="w-50 "></a>
            
             <a href="series24-7chistosos1.html ">
             <img src="https://i.ytimg.com/vi/YjD5Fy5FNf0/maxresdefault.jpg " class="img-thumbnail " alt="... " class="w-50 "></a>
