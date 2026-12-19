@@ -14,6 +14,15 @@
   // Datos
   // ------------------------------------------------------------------
   var PELIS = [
+    {"t":"Avengers: Doomsday (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/3A4IzhQHCzX5nuQParZp07F5rCT.jpg","e":"https://allisonargueworker.com/e/ppjinony9qik"},
+    {"t":"Amarte (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/atD4FBdsa6QE1u3V5a428PL4ZD3.jpg","e":"https://streamwish.to/e/xc81740u5xse"},
+    {"t":"El diario de greg: La escapada de Navidad (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/pkUqLmk8smBPmFbJ4CIPaMrjPE1.jpg","e":"https://streamwish.to/e/ceq27bqhwocf"},
+    {"t":"Calcinación (2026)","img":"https://image.tmdb.org/t/p/w342/xYZHsSPPBZzURHWce6T83vupNb8.jpg","e":"https://vsembed.com/h3723"},
+    {"t":"The Gallerist (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/lcN6FRm3AXaUEj4FDiZ9z1HTd7p.jpg","e":"https://vsembed.com/0jvdg"},
+    {"t":"Las locuras de mi novia feminista (2026)","img":"https://www2.cuevana3.now/poster/las-locuras-de-mi-novia-feminista-thumb.jpg","e":"https://streamwish.to/e/qaosvpeet1n5"},
+    {"t":"Fraggle Rock: El espíritu de las fiestas (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/tCzsOg11zpNwfJivuu1G309DCe5.jpg","e":"https://streamwish.to/e/l04ffop3064a"},
+    {"t":"En nasjon i sjakk (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/xDBCvtfxr8OVyPOfERf8FQVLVqJ.jpg","e":"https://vsembed.com/2vy55"},
+    {"t":"Man of War (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/5v2oCi6RqF5ZqndNPUCpEkHdIvv.jpg","e":"https://vsembed.com/i765o"},
     {"t":"Trust Me, I'm a Doctor (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/gUJezWJqMeeTH6rH91j9lzUfwPH.jpg","e":"https://vsembed.com/ik5mq"},
     {"t":"Tierra de Mi Padre (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/3VUHs17dJF9gV3YL8W69odXlL6r.jpg","e":"https://streamwish.to/e/jyrk8pw7uyon"},
     {"t":"Secrets (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/5lolESTb3nOtuIwA4ySiGxwzDDu.jpg","e":"https://streamwish.to/e/6y3g3666l0ec"},
