@@ -14,6 +14,15 @@
   // Datos
   // ------------------------------------------------------------------
   var PELIS = [
+    {"t":"Trust Me, I'm a Doctor (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/gUJezWJqMeeTH6rH91j9lzUfwPH.jpg","e":"https://vsembed.com/ik5mq"},
+    {"t":"Tierra de Mi Padre (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/3VUHs17dJF9gV3YL8W69odXlL6r.jpg","e":"https://streamwish.to/e/jyrk8pw7uyon"},
+    {"t":"Secrets (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/5lolESTb3nOtuIwA4ySiGxwzDDu.jpg","e":"https://streamwish.to/e/6y3g3666l0ec"},
+    {"t":"In a Holidaze (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/ltI4a1W7QILJfadVyY46lYVMfEX.jpg","e":"https://streamwish.to/e/9glzwjb442qy"},
+    {"t":"Misión bolsa mágica (2026)","img":"https://image.tmdb.org/t/p/w342/8Hg3gYW2By2LoLtnSLCHPPWtdf2.jpg","e":"https://vsembed.com/77w6i"},
+    {"t":"The Night Driver (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/56zHwAljfyon2gQk2q1Ha3p8LsT.jpg","e":"https://streamwish.to/e/75t3oytuhulp"},
+    {"t":"Family Guy El mejor Santa Claus (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/sacCcCWSpdSafOL95f7F8IwIjnW.jpg","e":"https://streamwish.to/e/icytrq4oa5wu"},
+    {"t":"On the Last Day of Christmas (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/1IfozMOp09BtUVLhEQ5wpaU6iig.jpg","e":"https://streamwish.to/e/qek2yw7ijww6"},
+    {"t":"Dead Eyes (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/o7MYJveV146pg2HQbQuv2LFK09y.jpg","e":"https://streamwish.to/e/ehmwzvhymbyn"},
     {"t":"Un deseo de Navidad en Walt Disney World (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/1Fgnu9qD4sshTWdow5TCxLpU0oh.jpg","e":"https://vsembed.com/fn1pe"},
     {"t":"Tyson Fury (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/1EfhxWfgf5y1xEjzUcQYfpWLb0g.jpg","e":"https://vsembed.com/jqpcs"},
     {"t":"The Scout (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/6cKjHu5Jog6wb65leue376lgSqY.jpg","e":"https://streamwish.to/e/t2op9x4grlxc"},
