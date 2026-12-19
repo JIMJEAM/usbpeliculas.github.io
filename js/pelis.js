@@ -14,6 +14,9 @@
   // Datos
   // ------------------------------------------------------------------
   var PELIS = [
+    {"t":"Un deseo de Navidad en Walt Disney World (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/1Fgnu9qD4sshTWdow5TCxLpU0oh.jpg","e":"https://vsembed.com/fn1pe"},
+    {"t":"Tyson Fury (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/1EfhxWfgf5y1xEjzUcQYfpWLb0g.jpg","e":"https://vsembed.com/jqpcs"},
+    {"t":"The Scout (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/6cKjHu5Jog6wb65leue376lgSqY.jpg","e":"https://streamwish.to/e/t2op9x4grlxc"},
     {"t":"Unbearable Christmas (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/8GFwwkwj4X7a5ejPlsRGuWSZ6PU.jpg","e":"https://vsembed.com/zpcxv"},
     {"t":"Mickey's Home Alone (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/hep9N53jnwpyqhQydjDuvtYHDsS.jpg","e":"https://vsembed.com/evyz3"},
     {"t":"Maddie's Secret (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/aC1t9UU6DWiS3s4no7OezFdiyKt.jpg","e":"https://vsembed.com/xasnh"},
