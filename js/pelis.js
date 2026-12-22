@@ -14,7 +14,7 @@
   // Datos
   // ------------------------------------------------------------------
   var PELIS = [
-    {"t":"Avengers: Doomsday (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/3A4IzhQHCzX5nuQParZp07F5rCT.jpg","e":"https://allisonargueworker.com/e/ppjinony9qik"},
+    {"t":"Avengers: Doomsday (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/3A4IzhQHCzX5nuQParZp07F5rCT.jpg","e":"https://playnixes.com/e/ls429zplxeaz"},
     {"t":"Amarte (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/atD4FBdsa6QE1u3V5a428PL4ZD3.jpg","e":"https://streamwish.to/e/xc81740u5xse"},
     {"t":"El diario de greg: La escapada de Navidad (2026)","img":"https://image.tmdb.org/t/p/w600_and_h900_face/pkUqLmk8smBPmFbJ4CIPaMrjPE1.jpg","e":"https://streamwish.to/e/ceq27bqhwocf"},
     {"t":"Calcinación (2026)","img":"https://image.tmdb.org/t/p/w342/xYZHsSPPBZzURHWce6T83vupNb8.jpg","e":"https://vsembed.com/h3723"},
